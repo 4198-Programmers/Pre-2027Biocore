@@ -108,6 +108,20 @@ public class Motor {
     }
 
     /**
+     * @return The encoder velocity in rotations per minute
+     */
+    public double getVelocity() {
+        return encoder.getVelocity().get();
+    }
+
+    /**
+     * @return The encoder position in rotations
+     */
+    public double getPosition() {
+        return encoder.getPosition().get();
+    }
+
+    /**
      * @return The CANPort of the motor
      */
     public CANPort getCanPort() {

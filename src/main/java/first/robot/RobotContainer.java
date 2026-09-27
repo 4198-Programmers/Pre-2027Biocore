@@ -45,7 +45,7 @@ public class RobotContainer {
         }
     }
 
-    /* Always binded binds should go here */
+    /* Always binded bindings should go here */
     public void defaultBinds() {
         operator.a().whileTrue(
             example.runAtPercentCommand(ExampleMechanismConstants.MOTOR_SPEED)

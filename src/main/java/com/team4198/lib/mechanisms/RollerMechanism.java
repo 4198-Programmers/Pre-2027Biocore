@@ -24,4 +24,18 @@ public abstract class RollerMechanism extends PeriodicMechanism {
         .whenCanceled(() -> leader.stop())
         .named(getName() + "Run at Percent Command");
     }
+
+    /**
+     * @return The encoder velocity in rotations per minute
+     */
+    public double getMotorSpeed() {
+        return leader.getVelocity();
+    }
+
+    /**
+     * @return The encoder position in rotations
+     */
+    public double getMotorPosition() {
+        return leader.getPosition();
+    }
 }
