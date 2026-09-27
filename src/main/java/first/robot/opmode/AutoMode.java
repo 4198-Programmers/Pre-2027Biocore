@@ -7,6 +7,7 @@ import first.robot.Robot;
 
 @Autonomous(name = "Auto", group = "Autos")
 public class AutoMode extends PeriodicOpMode {
+    
     private final Robot robot;
 
     public AutoMode(Robot robot) {

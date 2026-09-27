@@ -2,11 +2,18 @@ package first.robot;
 
 import org.wpilib.command3.button.CommandXboxController;
 
+import first.robot.mechanisms.example.ExampleMechanism;
+import first.robot.mechanisms.example.ExampleMechanismConstants;
+
 public class RobotContainer {
     private static RobotContainer INSTANCE;
 
+    // The robot's controllers are defined here...
     private final CommandXboxController driver = new CommandXboxController(0);
     private final CommandXboxController operator = new CommandXboxController(1);
+
+    // The robot's mechanisms are defined here...
+    private final ExampleMechanism example = new ExampleMechanism();
 
     public static RobotContainer getInstance() {
         if (INSTANCE == null) {
@@ -22,7 +29,9 @@ public class RobotContainer {
 
     /* Configures button bindings based on the operational mode */
     public void configureBindings(String opMode) {
+
         defaultBinds();
+
         switch (opMode) {
             case "Teleop":
                 teleopBinds();
@@ -37,7 +46,11 @@ public class RobotContainer {
     }
 
     /* Always binded binds should go here */
-    public void defaultBinds() {}
+    public void defaultBinds() {
+        operator.a().whileTrue(
+            example.runAtPercentCommand(ExampleMechanismConstants.MOTOR_SPEED)
+        );
+    }
 
     /* Binds that should only be active during teleop should go here */
     public void teleopBinds() {}
