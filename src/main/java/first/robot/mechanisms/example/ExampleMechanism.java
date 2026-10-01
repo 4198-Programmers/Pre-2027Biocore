@@ -14,7 +14,7 @@ public class ExampleMechanism extends RollerMechanism {
 
     @Override
     public void loggingPeriodic() {
-        Telemetry.log("Example Mechanism Motor Speed", getMotorSpeed());
+        Telemetry.log("Example Mechanism Motor Speed", getVelocity());
     }
 
     @Override

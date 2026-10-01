@@ -85,7 +85,7 @@ public class Motor {
     public void configure() {
         motor.configure(
             config, 
-            ResetMode.kResetSafeParameters, 
+            ResetMode.kNoResetSafeParameters, 
             PersistMode.kPersistParameters
         );
     }
@@ -290,6 +290,17 @@ public class Motor {
             .reverseSoftLimit(limit);
         configure();
         return this;
+    }
+
+    /**
+     * Adds a follower motor to this motor object.
+     * 
+     * @param follower - the follower motor
+     * @param inverted - whether the follower motor is to be inverted
+     */
+    public void addFollower(Motor follower, boolean inverted) {
+        follower.config.follow(id, inverted);
+        follower.configure();
     }
 
 

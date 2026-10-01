@@ -29,14 +29,15 @@ public class RollerMechanismConstants {
     /**
      * @param motor - a follower motor to add to the config
      */
-    public void addFollower(Motor motor) {
+    public void addFollower(Motor follower, boolean inverted) {
         if (leader == null) {
             throw new IllegalArgumentException("Must have a leader motor before you add a follower motor");
         }
 
-        followers.add(motor);
+        followers.add(follower);
 
-        motor.config.follow(leader.getID());
+        leader.addFollower(follower, inverted);
+
     }
 
     /**

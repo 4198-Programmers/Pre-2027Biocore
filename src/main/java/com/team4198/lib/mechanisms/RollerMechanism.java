@@ -3,6 +3,7 @@ package com.team4198.lib.mechanisms;
 import org.wpilib.command3.Command;
 
 public abstract class RollerMechanism extends PeriodicMechanism {
+    
     protected final RollerMechanismConstants constants;
 
     protected final Motor leader;
@@ -28,14 +29,14 @@ public abstract class RollerMechanism extends PeriodicMechanism {
     /**
      * @return The encoder velocity in rotations per minute
      */
-    public double getMotorSpeed() {
+    public double getVelocity() {
         return leader.getVelocity();
     }
 
     /**
      * @return The encoder position in rotations
      */
-    public double getMotorPosition() {
+    public double getPosition() {
         return leader.getPosition();
     }
 }
