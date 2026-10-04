@@ -18,6 +18,10 @@ public class LEDMechanism {
      * @param pattern - the pattern/color of the lights between [-1.0, 1.0]
      */
     public void setPattern(double pattern) {
+        if (1 < pattern * pattern) {
+            throw new IllegalArgumentException("Pattern must be between [-1.0, 1.0]");
+        }
+
         blinkin.setThrottle(pattern);
     }
 
