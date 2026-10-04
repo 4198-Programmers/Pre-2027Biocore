@@ -8,9 +8,13 @@ import org.wpilib.framework.OpModeRobot;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
+import first.robot.mechanisms.LED.LEDMechanism;
+
 public class Robot extends OpModeRobot {
 
   private final RobotContainer container = RobotContainer.getInstance();
+
+  public final LEDMechanism leds = new LEDMechanism();
 
   private String opMode;
 
@@ -22,11 +26,7 @@ public class Robot extends OpModeRobot {
   @Override
   public void driverStationConnected() {}
 
-  /** This method is called periodically when no opmode is selected */
-  @Override
-  public void nonePeriodic() {}
-
-  /** This method is called periodically when an opmode is selected */
+  /** Function called periodically every loop, regardless of enabled state or OpMode selection. */
   @Override
   public void robotPeriodic() {
     if (!super.getOpMode().equals(opMode)) {
@@ -40,4 +40,26 @@ public class Robot extends OpModeRobot {
 
     PeriodicMechanism.runAllOutputPeriodics();
   }
+
+  /** Function called once when the robot becomes disabled. */
+  @Override
+  public void disabledInit() {}
+
+  /** Function called periodically while the robot is disabled. */
+  @Override
+  public void disabledPeriodic() {
+    leds.strobeRed();
+  }
+
+  /** Function called once when the robot exits disabled state. */
+  @Override
+  public void disabledExit() {
+    leds.stop();
+  }
+
+  /** This method is called periodically when no opmode is selected */
+  @Override
+  public void nonePeriodic() {}
+
+  
 }
