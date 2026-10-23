@@ -49,7 +49,7 @@ public class RollerMechanismConstants {
 
     /**
      * @param index - index of the follower
-     * @return The follower motor at the indicated index
+     * @return The follower motor at the specified index
      */
     public Motor getFollower(int index) {
         if (index < 0 || index > followers.size() - 1) {

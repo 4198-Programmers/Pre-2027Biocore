@@ -17,9 +17,15 @@ public abstract class RollerMechanism extends PeriodicMechanism {
         this.leader = constants.getLeader();
     }
 
-    public Command runAtPercentCommand(double speed) {
+    /**
+     * Runs the roller at a given percent amount [-1.0, 1.0].
+     * @param pct - percent to run the motor at
+     * 
+     * @return The command that runs the roller at the given percent speed
+     */
+    public Command runAtPercentCommand(double pct) {
         return run(coroutine -> {
-            leader.set(speed);
+            leader.setPct(pct);
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())

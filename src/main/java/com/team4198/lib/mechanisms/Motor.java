@@ -2,6 +2,7 @@ package com.team4198.lib.mechanisms;
 
 import org.wpilib.hardware.bus.CANPort;
 
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -10,6 +11,8 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+
+
 
 /**
  * Class designed to make the process of writing and teaching FRC programming 
@@ -77,6 +80,7 @@ public class Motor {
         this.pid = motor.getClosedLoopController();
 
         configure();
+
     }
 
     /**
@@ -91,11 +95,29 @@ public class Motor {
     }
 
     /**
-     * @param speed - speed of the motor [-1, 1]
+     * @param pct - the desired percent of the motor speed [-1, 1]
      * @return The motor now set to a speed
      */
-    public Motor set(double speed) {
-        motor.setThrottle(speed);
+    public Motor setPct(double pct) {
+        motor.setThrottle(pct);
+        return this;
+    }
+
+    /**
+     * @param rpm - the desired velocity of the motor in rotations per minute
+     * @return The motor now set to a velocity
+     */
+    public Motor setVelocity(double rpm) {
+        pid.setSetpoint(rpm, ControlType.kVelocity);
+        return this;
+    }
+
+    /**
+     * @param rotations - the desired position of the motor in rotations
+     * @return The motor now set to a position
+     */
+    public Motor setPosition(double rotations) {
+        pid.setSetpoint(rotations, ControlType.kPosition);
         return this;
     }
 
