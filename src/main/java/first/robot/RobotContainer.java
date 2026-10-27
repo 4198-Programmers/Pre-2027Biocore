@@ -13,7 +13,7 @@ public class RobotContainer {
     private CommandXboxController operator = new CommandXboxController(1);
 
     // The robot's mechanisms are defined here...
-    private final ExampleMechanism rollerExample = new ExampleMechanism();
+    private final ExampleMechanism example = new ExampleMechanism();
 
     public static RobotContainer getInstance() {
         if (INSTANCE == null) {
