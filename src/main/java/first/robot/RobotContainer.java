@@ -56,7 +56,7 @@ public class RobotContainer {
     public void defaultBinds() {
 
         operator.a().whileTrue(
-            rollerExample.runAtPercentCommand(ExampleMechanismConstants.MOTOR_SPEED)
+            example.runAtPercentCommand(ExampleMechanismConstants.MOTOR_SPEED)
         );
     }
 
