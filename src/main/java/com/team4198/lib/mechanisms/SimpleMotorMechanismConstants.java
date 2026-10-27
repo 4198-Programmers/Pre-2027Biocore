@@ -3,7 +3,7 @@ package com.team4198.lib.mechanisms;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RollerMechanismConstants {
+public class SimpleMotorMechanismConstants {
 
     private String name = "UNNAMED";
 
@@ -11,7 +11,7 @@ public class RollerMechanismConstants {
 
     private List<Motor> followers = new ArrayList<>();
 
-    public RollerMechanismConstants(String name) {
+    public SimpleMotorMechanismConstants(String name) {
         this.name = name;
     }
 

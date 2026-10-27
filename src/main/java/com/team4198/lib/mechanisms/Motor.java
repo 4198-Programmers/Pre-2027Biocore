@@ -144,6 +144,13 @@ public class Motor {
     }
 
     /**
+     * @return The motor's output current in Amps
+     */
+    public double getCurrent() {
+        return motor.getOutputCurrent().get();
+    }
+
+    /**
      * @return The CANPort of the motor
      */
     public CANPort getCanPort() {

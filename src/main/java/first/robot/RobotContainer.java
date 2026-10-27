@@ -2,10 +2,8 @@ package first.robot;
 
 import org.wpilib.command3.button.CommandXboxController;
 
-import first.robot.mechanisms.rollerExample.ExampleRollerMechanism;
-import first.robot.mechanisms.rollerExample.ExampleRollerMechanismConstants;
-import first.robot.mechanisms.servoExample.ExampleServoMechanism;
-import first.robot.mechanisms.servoExample.ExampleServoMechanismConstants;
+import first.robot.mechanisms.example.ExampleMechanism;
+import first.robot.mechanisms.example.ExampleMechanismConstants;
 
 public class RobotContainer {
     private static RobotContainer INSTANCE;
@@ -15,8 +13,7 @@ public class RobotContainer {
     private CommandXboxController operator = new CommandXboxController(1);
 
     // The robot's mechanisms are defined here...
-    private final ExampleRollerMechanism rollerExample = new ExampleRollerMechanism();
-    private final ExampleServoMechanism servoExample = new ExampleServoMechanism();
+    private final ExampleMechanism rollerExample = new ExampleMechanism();
 
     public static RobotContainer getInstance() {
         if (INSTANCE == null) {
@@ -59,15 +56,7 @@ public class RobotContainer {
     public void defaultBinds() {
 
         operator.a().whileTrue(
-            rollerExample.runAtPercentCommand(ExampleRollerMechanismConstants.MOTOR_SPEED)
-        );
-
-        operator.dpadUp().onTrue(
-            servoExample.toPositionCommand(ExampleServoMechanismConstants.MOTOR_POSITION_A)
-        );
-
-        operator.dpadDown().onTrue(
-            servoExample.toPositionCommand(ExampleServoMechanismConstants.MOTOR_POSITION_B)
+            rollerExample.runAtPercentCommand(ExampleMechanismConstants.MOTOR_SPEED)
         );
     }
 

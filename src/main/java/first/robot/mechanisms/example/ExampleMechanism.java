@@ -1,12 +1,12 @@
-package first.robot.mechanisms.rollerExample;
+package first.robot.mechanisms.example;
 
 import org.wpilib.telemetry.Telemetry;
 
-import com.team4198.lib.mechanisms.RollerMechanism;
+import com.team4198.lib.mechanisms.SimpleMotorMechanism;
 
-public class ExampleRollerMechanism extends RollerMechanism {
-    public ExampleRollerMechanism() {
-        super(ExampleRollerMechanismConstants.CONFIG);
+public class ExampleMechanism extends SimpleMotorMechanism {
+    public ExampleMechanism() {
+        super(ExampleMechanismConstants.CONFIG);
     }
 
     @Override
