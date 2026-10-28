@@ -200,6 +200,13 @@ public class Motor {
     }
 
     /**
+     * @return The setpoint of the motor's pid
+     */
+    public double getSetpoint() {
+        return pid.getSetpoint().get();
+    }
+
+    /**
      * Sets the inversion of the motor.
      * @param inverted - whether the motor is inverted or not
      * @return The motor now set to inverted or not inverted

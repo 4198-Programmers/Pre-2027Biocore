@@ -3,6 +3,7 @@ package com.team4198.lib.mechanisms;
 import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
 
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
@@ -21,13 +22,13 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Runs the motor(s) at a given percent amount [-1.0, 1.0].
+     * Runs the mechanism's motor(s) at a given percent amount [-1.0, 1.0].
      * 
      * @param pct - percent to run the motor at
      * 
      * @return The command that runs the motor(s) at the given percent speed
      */
-    public Command runAtPercentCommand(double pct) {
+    public Command setPct(double pct) {
         return run(coroutine -> {
             leader.setPct(pct);
             coroutine.park();
@@ -37,13 +38,13 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Runs the motor(s) at a given rpm amount [0, max rpm].
+     * Runs the mechanism's motor(s) at a given rpm amount [0, max rpm].
      * 
      * @param rpm - rpm to run the motor at
      * 
      * @return The command that runs the motor(s) at the given rpm
      */
-    public Command runAtRPM(double rpm) {
+    public Command setRPM(double rpm) {
         return run(coroutine -> {
             leader.setVelocity(rpm);
             coroutine.park();
@@ -53,19 +54,30 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Runs the motor(s) to a certain position measured in rotations.
+     * Runs the mechanism's motor(s) to a certain position measured in rotations.
      * 
      * @param rotations - amount of rotations to rotate to
      * 
      * @return The command that runs the motor(s) to the given position
      */
-    public Command runToPosition(double rotations) {
+    public Command setPosition(double rotations) {
         return run(coroutine -> {
             leader.setPosition(rotations);
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())
         .named(getName() + "To Position Command");
+    }
+
+    public Command stop() {
+        return setPct(0);
+    }
+
+    /**
+     * @return The encoder position in rotations
+     */
+    public double getPosition() {
+        return leader.getPosition();
     }
 
     /**
@@ -76,10 +88,37 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * @return The encoder position in rotations
+     * @return The setpoint of the motor's pid
      */
-    public double getPosition() {
-        return leader.getPosition();
+    public double getSetpoint() {
+        return leader.getSetpoint();
+    }
+
+    /**
+     * @param type - {@link ControlType} of the motor
+     * 
+     * @return The error of the pid loop (setpoint - measurement)
+     */
+    public double getError(ControlType type) {
+
+        double stpnt = getSetpoint();
+
+        switch (type) {
+
+            case kPosition -> {
+                return stpnt - getPosition();
+            }
+
+            case kVelocity -> {
+                return stpnt - getVelocity();
+            }
+
+            default -> {
+                throw new IllegalArgumentException(
+                    "Must input either ControlType.kPosition or ControlType.kVelocity to use this method. Other control types are not supported."
+                );
+            }
+        }
     }
 
     /**
