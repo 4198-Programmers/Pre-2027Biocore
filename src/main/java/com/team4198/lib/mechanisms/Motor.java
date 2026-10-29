@@ -12,8 +12,6 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-
-
 /**
  * Class designed to make the process of writing and teaching FRC programming 
  * easier for the 4198 RoboCats.
@@ -36,9 +34,9 @@ public class Motor {
     protected final MotorType type;
 
     /**
-     * The actual SparkMax of the motor; this thing IS the motor.
+     * The actual SparkMax of the motor; this is the motor controller.
      */
-    protected final SparkMax motor;
+    protected final SparkMax controller;
 
     /**
      * The config of the motor; used to set things like inversion, pid values, and idle mode.
@@ -71,13 +69,13 @@ public class Motor {
 
         this.type = type;
 
-        this.motor = new SparkMax(canPort, id, type);
+        this.controller = new SparkMax(canPort, id, type);
 
         this.config = new SparkMaxConfig();
 
-        this.encoder = motor.getEncoder();
+        this.encoder = controller.getEncoder();
 
-        this.pid = motor.getClosedLoopController();
+        this.pid = controller.getClosedLoopController();
 
         configure();
 
@@ -87,7 +85,7 @@ public class Motor {
      * Applies the motor config.
      */
     public void configure() {
-        motor.configure(
+        controller.configure(
             config, 
             ResetMode.kNoResetSafeParameters, 
             PersistMode.kPersistParameters
@@ -99,7 +97,7 @@ public class Motor {
      * @return The motor now set to a speed
      */
     public Motor setPct(double pct) {
-        motor.setThrottle(pct);
+        controller.setThrottle(pct);
         return this;
     }
 
@@ -125,7 +123,7 @@ public class Motor {
      * @return The motor now set to a speed of zero
      */
     public Motor stop() {
-        motor.stopMotor();
+        controller.stopMotor();
         return this;
     }
 
@@ -147,7 +145,7 @@ public class Motor {
      * @return The motor's output current in Amps
      */
     public double getCurrent() {
-        return motor.getOutputCurrent().get();
+        return controller.getOutputCurrent().get();
     }
 
     /**
@@ -175,7 +173,7 @@ public class Motor {
      * @return The SparkMax of the motor
      */
     public SparkMax getSparkMax() {
-        return motor;
+        return controller;
     }
 
     /**
@@ -338,6 +336,4 @@ public class Motor {
         follower.config.follow(id, inverted);
         follower.configure();
     }
-
-
 }

@@ -5,6 +5,7 @@ import org.wpilib.driverstation.MatchState;
 
 public class RobotInfo {
     
+
     public static boolean isRedAlliance() {
         return (MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED) 
             ? true 
@@ -13,5 +14,9 @@ public class RobotInfo {
 
     public static boolean isBlueAlliance() {
         return !isRedAlliance();
+    }
+
+    public static int getMatchNumber() {
+        return MatchState.getMatchNumber();
     }
 }

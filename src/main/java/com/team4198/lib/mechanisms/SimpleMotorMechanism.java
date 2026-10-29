@@ -69,6 +69,9 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
         .named(getName() + "To Position Command");
     }
 
+    /**
+     * @return The command that stops the motor(s)
+     */
     public Command stop() {
         return setPct(0);
     }

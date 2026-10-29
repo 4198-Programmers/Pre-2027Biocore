@@ -27,7 +27,7 @@ public class SimpleMotorMechanismConstants {
     }
 
     /**
-     * @param motor - a follower motor to add to the config
+     * @param controller - a follower motor to add to the config
      */
     public void addFollower(Motor follower, boolean inverted) {
         if (leader == null) {
