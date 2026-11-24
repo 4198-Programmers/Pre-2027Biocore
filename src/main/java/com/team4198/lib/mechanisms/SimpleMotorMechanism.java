@@ -1,9 +1,12 @@
 package com.team4198.lib.mechanisms;
 
+import java.util.Objects;
+import java.util.function.DoubleSupplier;
+
 import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.telemetry.Telemetry;
 
-import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
@@ -14,11 +17,29 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
 
     public SimpleMotorMechanism(SimpleMotorMechanismConstants constants) {
 
-        super(constants.getName());
-        
+        super(Objects.requireNonNull(constants, "constants").getName());
+
         this.constants = constants;
 
-        this.leader = constants.getLeader();
+        this.leader = Objects.requireNonNull(
+            constants.getLeader(),
+            constants.getName() + " has no leader motor"
+        );
+
+        for (var f : constants.getFollowers()) {
+            leader.addFollower(f.motor(), f.inverted());
+        }
+    }
+
+    /**
+     * Logs position, 
+     */
+    @Override
+    public void loggingPeriodic() {
+        Telemetry.log(getName() + "/position", getPosition());
+        Telemetry.log(getName() + "/velocity", getVelocity());
+        Telemetry.log(getName() + "/current", getCurrent());
+
     }
 
     /**
@@ -28,13 +49,31 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * 
      * @return The command that runs the motor(s) at the given percent speed
      */
-    public Command setPct(double pct) {
+    public Command setPctTo(double pct) {
         return run(coroutine -> {
-            leader.setPct(pct);
+            leader.setPctTo(pct);
             coroutine.park();
         })
-        .whenCanceled(() -> leader.stop())
+        .whenCanceled(leader::stop)
         .named(getName() + "Run at Percent Command");
+    }
+
+    /**
+     * Runs the mechanism's motor(s) at a percent that is re-read every loop.
+     * 
+     * @param pct - supplier of the percent to run the motor at [-1.0, 1.0]
+     * 
+     * @return The command that runs the motor(s) at the supplied percent
+     */
+    public Command setPctTo(DoubleSupplier pct) {
+        return run(coroutine -> {
+            while (true) {
+                leader.setPctTo(pct.getAsDouble());
+                coroutine.yield();
+            }
+        })
+        .whenCanceled(leader::stop)
+        .named(getName() + "Run at Supplied Percent Command");
     }
 
     /**
@@ -44,9 +83,9 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * 
      * @return The command that runs the motor(s) at the given rpm
      */
-    public Command setRPM(double rpm) {
+    public Command setVelocityTo(double rpm) {
         return run(coroutine -> {
-            leader.setVelocity(rpm);
+            leader.setVelocityTo(rpm);
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())
@@ -60,9 +99,9 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * 
      * @return The command that runs the motor(s) to the given position
      */
-    public Command setPosition(double rotations) {
+    public Command setPositionTo(double rotations) {
         return run(coroutine -> {
-            leader.setPosition(rotations);
+            leader.setPositionTo(rotations);
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())
@@ -73,7 +112,15 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * @return The command that stops the motor(s)
      */
     public Command stop() {
-        return setPct(0);
+        return setPctTo(0);
+    }
+
+    /**
+     * @return The command that resets the encoder position to zero
+     */
+    public Command zero() {
+        return run(coroutine -> leader.resetPositionTo(0))
+            .named(getName() + "Zero Command");
     }
 
     /**
@@ -98,30 +145,19 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * @param type - {@link ControlType} of the motor
-     * 
      * @return The error of the pid loop (setpoint - measurement)
      */
-    public double getError(ControlType type) {
+    public double getError() {
+        return leader.getError();
+    }
 
-        double stpnt = getSetpoint();
-
-        switch (type) {
-
-            case kPosition -> {
-                return stpnt - getPosition();
-            }
-
-            case kVelocity -> {
-                return stpnt - getVelocity();
-            }
-
-            default -> {
-                throw new IllegalArgumentException(
-                    "Must input either ControlType.kPosition or ControlType.kVelocity to use this method. Other control types are not supported."
-                );
-            }
-        }
+    /**
+     * @param tolerance - tolerance on either side of the setpoint
+     * 
+     * @return True when the measurement is at the setpoint within +/- the tolerance
+     */
+    public boolean atSetpoint(double tolerance) {
+        return Math.abs(getError()) <= tolerance;
     }
 
     /**
@@ -149,6 +185,6 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * @return The type of the motor (kBrushed or kBrushless)
      */
     public MotorType getType() {
-        return leader.getType();
+        return leader.getMotorType();
     }
 }

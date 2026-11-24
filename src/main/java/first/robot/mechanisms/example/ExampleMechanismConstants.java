@@ -5,6 +5,7 @@ import org.wpilib.hardware.bus.CANPort;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.team4198.lib.mechanisms.Motor;
 import com.team4198.lib.mechanisms.SimpleMotorMechanismConstants;
+import com.team4198.lib.mechanisms.Motor.ControllerType;
 
 public class ExampleMechanismConstants {
 
@@ -20,7 +21,7 @@ public class ExampleMechanismConstants {
 
     static {
         CONFIG.setLeader(
-            new Motor(CAN_PORT, MOTOR_ID, MOTOR_TYPE)
+            new Motor(CAN_PORT, MOTOR_ID, MOTOR_TYPE, ControllerType.kSparkMax)
                 .inverted(true)
         );
     }

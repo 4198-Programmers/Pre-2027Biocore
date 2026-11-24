@@ -56,7 +56,7 @@ public class RobotContainer {
     public void defaultBinds() {
 
         operator.a().whileTrue(
-            example.setPct(ExampleMechanismConstants.MOTOR_SPEED)
+            example.setPctTo(ExampleMechanismConstants.MOTOR_SPEED)
         );
     }
 
