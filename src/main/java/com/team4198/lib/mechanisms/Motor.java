@@ -21,7 +21,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * Class designed to make the process of writing and teaching FRC programming 
  * easier for the 4198 RoboCats. 
  * <p>
- * Only supports NEO, NEO 2.0, NEO 550, and NEO Vortex motors. 
+ * Only supports brushless NEO, NEO 2.0, NEO 550, and NEO Vortex motors. 
  */
 public class Motor {
 
@@ -43,19 +43,14 @@ public class Motor {
     protected final ControllerType controllerType;
 
     /**
+     * ID of the motor controller; purpose is to differentiate between different motor controllers.
+     */
+    protected final int controllerID;
+
+    /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
      */
     protected final CANPort canPort;
-
-    /**
-     * ID of the motor; purpose is to differentiate between different motors.
-     */
-    protected final int id;
-
-    /**
-     * Type of the motor, either brushed or brushless (typically brushless).
-     */
-    protected final MotorType motorType;
 
     /**
      * The motor controller.
@@ -82,44 +77,49 @@ public class Motor {
      * easily edit the config of the motor by using the methods below.
      * 
      * @param canPort - {@link CANPort} of the motor
-     * @param id - ID of the CAN motor
-     * @param motorType - {@link MotorType} of the motor (kBrushed or kBrushless)
      * @param controllerType - {@link ControllerType} (kSparkMax or kSparkFlex)
+     * @param controllerID - ID of the motor controller
      */
-    public Motor(CANPort canPort, int id, MotorType motorType, ControllerType controllerType) {
+    public Motor(CANPort canPort, ControllerType controllerType, int controllerID) {
         
         this.canPort = canPort;
 
-        this.id = id;
-
-        this.motorType = motorType;
-
         this.controllerType = controllerType;
+
+        this.controllerID = controllerID;
 
         switch (controllerType) {
 
             case kSparkMax -> {
-                SparkMax max = new SparkMax(canPort, id, motorType);
+
+                SparkMax max = new SparkMax(canPort, controllerID, MotorType.kBrushless);
+
                 this.controller = max;
+
                 this.config = new SparkMaxConfig();
+
                 this.encoder = max.getEncoder();
             }
 
             case kSparkFlex -> {
-                SparkFlex flex = new SparkFlex(canPort, id, motorType);
+
+                SparkFlex flex = new SparkFlex(canPort, controllerID, MotorType.kBrushless);
+
                 this.controller = flex;
+
                 this.config = new SparkFlexConfig();
+
                 this.encoder = flex.getEncoder();
             }
 
-            default -> throw new IllegalArgumentException("Unsupported controller type: " + controllerType);
+            default -> throw new IllegalArgumentException(
+                "Unsupported controller type: " + controllerType
+            );
         }
 
         this.pid = controller.getClosedLoopController();
 
         configure();
-
-
     }
 
     /**
@@ -207,14 +207,7 @@ public class Motor {
      * @return The ID of the motor
      */
     public int getID() {
-        return id;
-    }
-
-    /**
-     * @return The type of the motor (kBrushed or kBrushless)
-     */
-    public MotorType getMotorType() {
-        return motorType;
+        return controllerID;
     }
 
     /**
@@ -418,7 +411,7 @@ public class Motor {
      * @param inverted - whether the follower motor is to be inverted
      */
     public void addFollower(Motor follower, boolean inverted) {
-        follower.config.follow(id, inverted);
+        follower.config.follow(controllerID, inverted);
         follower.configure();
     }
 }

@@ -180,11 +180,4 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     public int getID() {
         return leader.getID();
     }
-
-    /**
-     * @return The type of the motor (kBrushed or kBrushless)
-     */
-    public MotorType getType() {
-        return leader.getMotorType();
-    }
 }
