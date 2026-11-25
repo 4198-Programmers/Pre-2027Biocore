@@ -32,7 +32,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Logs position, 
+     * Logs position, velocity and current of the leader motor.
      */
     @Override
     public void loggingPeriodic() {
