@@ -11,11 +11,11 @@ public class Region {
         this.region = new Rectangle2d(a, b);
     }
 
-    public static Region twoPointRegion(Translation2d a, Translation2d b) {
+    public static Region fromTwoPoints(Translation2d a, Translation2d b) {
         return new Region(a, b);
     }
 
-    public static Region locationAndDimensionRegion(Translation2d location, Translation2d dimension) {
+    public static Region fromLocationAndDimension(Translation2d location, Translation2d dimension) {
         return new Region(location, location.plus(dimension));
     }
 
