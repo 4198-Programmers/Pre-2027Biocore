@@ -12,14 +12,17 @@ import org.wpilib.framework.OpModeRobot;
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
 import first.robot.mechanisms.example.ExampleMechanism;
+import first.robot.mechanisms.swerve.SwerveMechanism;
 
 public class Robot extends OpModeRobot {
 
 	// The robot's controllers are defined here...
-	private final CommandXboxController driver = new CommandXboxController(0);
-	private final CommandXboxController operator = new CommandXboxController(1);
+	public final CommandXboxController driver = new CommandXboxController(0);
+	public final CommandXboxController operator = new CommandXboxController(1);
 
+	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
+	public final SwerveMechanism swerve = new SwerveMechanism();
 
 	public Robot() {}
 
