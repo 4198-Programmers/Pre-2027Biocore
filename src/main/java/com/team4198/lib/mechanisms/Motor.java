@@ -13,8 +13,8 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 /**
@@ -27,18 +27,6 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 public class Motor {
 
     /**
-     * The kind of motor controller a {@link Motor} is driving.
-     * <ul>
-     *   <li>{@link #kSparkMax} - REV SPARK MAX (NEO, NEO 2.0, NEO 550)</li>
-     *   <li>{@link #kSparkFlex} - REV SPARK Flex (NEO Vortex)</li>
-     * </ul>
-     */
-    public enum ControllerType {
-        kSparkMax,
-        kSparkFlex
-    }
-
-    /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
      */
     protected final CANPort canPort;
@@ -47,11 +35,6 @@ public class Motor {
      * ID of the motor controller; purpose is to differentiate between different motor controllers.
      */
     protected final int controllerID;
-
-    /**
-     * Controller type of the motor; either spark max or spark flex.
-     */
-    protected final ControllerType controllerType;
 
     /**
      * The motor controller.
@@ -73,103 +56,74 @@ public class Motor {
      */
     protected final SparkClosedLoopController pid;
 
+    private Motor(Unconfigured builder) {
+
+        this.canPort = builder.controller.getCanPort();
+
+        this.controllerID = builder.controller.getDeviceId();
+
+        this.controller = builder.controller;
+
+        this.config = builder.config;
+
+        this.encoder = builder.encoder;
+
+        this.pid = builder.controller.getClosedLoopController();
+
+    }
+
     /**
-     * Creates a new motor object with a {@link SparkMax} object as its controller.
+     * @param canPort - {@link CANPort} of the motor controller
+     * @param controllerID - the id of the motor controller
      * 
-     * @param spark - {@link SparkMax} motor controller of the motor
-     * @param currentLimitAmps - the default current limit  of the motor in amps
+     * @return An unconfigured NEO 2.0 Motor object with a SparkMax motor controller.
      */
-    private Motor(SparkMax spark, int currentLimitAmps) {
-        
-        this.canPort = spark.getCanPort();
+    public static Unconfigured neo2(CANPort canPort, int controllerID) {
 
-        this.controllerID = spark.getDeviceId();
+        var spark = new SparkMax(canPort, controllerID, MotorType.kBrushless);
 
-        this.controllerType = ControllerType.kSparkMax;
-
-        this.controller = spark;
-
-        this.config = new SparkMaxConfig()
-            .smartCurrentLimit(currentLimitAmps);
-
-        this.encoder = spark.getEncoder();
-
-        this.pid = controller.getClosedLoopController();
-
+        return new Unconfigured(
+            spark, 
+            new SparkMaxConfig().smartCurrentLimit(40),
+            spark.getEncoder()
+        );
     }
 
     /**
-     * Creates a new motor object with a {@link SparkFlex} object as its controller.
+     * @param canPort - {@link CANPort} of the motor controller
+     * @param controllerID - the id of the motor controller
      * 
-     * @param spark - {@link SparkFlex} motor controller of the motor
-     * @param currentLimitAmps - the default current limit of the motor in amps
+     * @return An unconfigured NEO 550 Motor object with a SparkMax motor controller.
      */
-    private Motor(SparkFlex spark, int currentLimitAmps) {
+    public static Unconfigured neo550(CANPort canPort, int controllerID) {
 
-        this.canPort = spark.getCanPort();
+        var spark = new SparkMax(canPort, controllerID, MotorType.kBrushless);
 
-        this.controllerID = spark.getDeviceId();
-
-        this.controllerType = ControllerType.kSparkFlex;
-
-        this.controller = spark;
-
-        this.config = new SparkFlexConfig().smartCurrentLimit(currentLimitAmps);
-
-        this.encoder = spark.getEncoder();
-
-        this.pid = spark.getClosedLoopController();
-
-    }
-
-    /**
-     * @param canPort - {@link CANPort} of the motor
-     * @param controllerID - ID of the motor controller
-     * @return A new NEO 2.0 Motor object with a SparkMax motor controller
-     */
-    public static Motor NEO_2(CANPort canPort, int controllerID) {
-        return new Motor(
-            new SparkMax(canPort, controllerID, MotorType.kBrushless), 
-            40
+        return new Unconfigured(
+            spark, 
+            new SparkMaxConfig().smartCurrentLimit(20),
+            spark.getEncoder()
         );
     }
 
     /**
-     * @param canPort - {@link CANPort} of the motor
-     * @param controllerID - ID of the motor controller
-     * @return A new NEO 550 Motor object with a SparkMax motor controller
+     * @param canPort - {@link CANPort} of the motor controller
+     * @param controllerID - the id of the motor controller
+     * 
+     * @return An unconfigured NEO Vortex Motor object with a SparkFlex motor controller.
      */
-    public static Motor NEO_550(CANPort canPort, int controllerID) {
-        return new Motor(
-            new SparkMax(canPort, controllerID, MotorType.kBrushless), 
-            20
+    public static Unconfigured neoVortex(CANPort canPort, int controllerID) {
+
+        var spark = new SparkFlex(canPort, controllerID, MotorType.kBrushless);
+
+        return new Unconfigured(
+            spark, 
+            new SparkFlexConfig().smartCurrentLimit(60),
+            spark.getEncoder()
         );
     }
 
-    /**
-     * @param canPort - {@link CANPort} of the motor
-     * @param controllerID - ID of the motor controller
-     * @return A new NEO Vortex object with a SparkFlex motor controller
-     */
-    public static Motor NEO_VORTEX(CANPort canPort, int controllerID) {
-        return new Motor(
-            new SparkFlex(canPort, controllerID, MotorType.kBrushless), 
-            60
-        );
-    }
-
-    /**
-     * Applies the motor config. MUST be applied at the end of motor configs.
-     */
-    public Motor configure() {
-        controller.configure(
-            config, 
-            ResetMode.kResetSafeParameters, 
-            PersistMode.kPersistParameters
-        );
-
-        return this;
-    }
+    
 
     /**
      * @param pct - the desired percent of the motor speed [-1, 1]
@@ -196,6 +150,15 @@ public class Motor {
     public Motor setPositionTo(double rotations) {
         pid.setSetpoint(rotations, ControlType.kPosition);
         return this;
+    }
+
+    /**
+     * Resets the encoder to a given position.
+     * 
+     * @param rotations - the amount of rotations to reset the encoder to
+     */
+    public void resetPositionTo(double rotations) {
+        encoder.setPosition(rotations);
     }
 
     /**
@@ -249,41 +212,6 @@ public class Motor {
     }
 
     /**
-     * @return Which kind of controller this motor uses
-     */
-    public ControllerType getControllerType() {
-        return controllerType;
-    }
-
-    /**
-     * @return The motor controller
-     */
-    public SparkBase getController() {
-        return controller;
-    }
-
-    /**
-     * @return The config of the motor
-     */
-    public SparkBaseConfig getConfig() {
-        return config;
-    }
-
-    /**
-     * @return The encoder of the motor
-     */
-    public RelativeEncoder getEncoder() {
-        return encoder;
-    }
-
-    /**
-     * @return The pid loop controller of the motor
-     */
-    public SparkClosedLoopController getPID() {
-        return pid;
-    }
-
-    /**
      * @return The setpoint of the motor's pid
      */
     public double getSetpoint() {
@@ -316,150 +244,196 @@ public class Motor {
         };
     }
 
-    public Motor currentLimit(int amps) {
-        config.smartCurrentLimit(amps);
-        return this;
-    }
+    public static final class Unconfigured {
 
-    /**
-     * Resets the encoder to a given position.
-     * 
-     * @param rotations - the amount of rotations to reset the encoder to
-     */
-    public void resetPositionTo(double rotations) {
-        encoder.setPosition(rotations);
-    }
+        private final SparkBase controller;
 
-    /**
-     * Sets the inversion of the motor.
-     * @param inverted - whether the motor is inverted or not
-     * @return The motor now set to inverted or not inverted
-     */
-    public Motor inverted(boolean inverted) {
-        config.inverted(inverted);
-        return this;
-    }
+        private final SparkBaseConfig config;
 
-    /**
-     * Sets the idle mode of the motor.
-     * @param idleMode - the idle mode of the motor (kCoast or kBrake)
-     * @return The motor now set to the specified idle mode
-     */
-    public Motor idleMode(IdleMode idleMode) {
-        config.idleMode(idleMode);
-        return this;
-    }
+        private final RelativeEncoder encoder;
 
-    /**
-     * Sets the pid values of the motor.
-     * @param p - the proportional value of the pid loop
-     * @param i - the integral value of the pid loop
-     * @param d - the derivative value of the pid loop
-     * @return The motor now set to the specified pid values
-     */
-    public Motor pid(double p, double i, double d) {
-        config.closedLoop.pid(p, i, d);
-        return this;
-    }
+        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder) {
 
-    /**
-     * Sets the feed forward values of the motor.
-     * @param s - the static feed forward value
-     * @param v - the velocity feed forward value
-     * @param a - the acceleration feed forward value
-     * @return The motor now set to the specified feed forward values
-     */
-    public Motor feedForward(double s, double v, double a) {
-        config.closedLoop.feedForward
-            .kS(s)
-            .kV(v)
-            .kA(a);
-        return this;
-    }
+            this.controller = controller;
 
-    /**
-     * Sets the static feed forward value of the motor.
-     * @param s - the static feed forward value
-     * @return The motor now set to the specified static feed forward value
-     */
-    public Motor kS(double s) {
-        config.closedLoop.feedForward.kS(s);
-        return this;
-    }
+            this.config = config;
 
-    /**
-     * Sets the velocity feed forward value of the motor.
-     * @param v - the velocity feed forward value
-     * @return The motor now set to the specified velocity feed forward value
-     */
-    public Motor kV(double v) {
-        config.closedLoop.feedForward.kV(v);
-        return this;
-    }
+            this.encoder = encoder;
+        }
 
-    /**
-     * Sets the acceleration feed forward value of the motor.
-     * @param a - the acceleration feed forward value
-     * @return The motor now set to the specified acceleration feed forward value
-     */
-    public Motor kA(double a) {
-        config.closedLoop.feedForward.kA(a);
-        return this;
-    }
+        /**
+         * Configures the {@link Unconfigured} motor stage and returns a configured 
+         * {@link Motor} object. Do note that this step must be done last in the configuration 
+         * process.
+         * 
+         * @return A {@link Motor} object now configured from the {@link Unconfigured} stage
+         */
+        public Motor configure() {
+            controller.configure(
+                config, 
+                ResetMode.kResetSafeParameters, 
+                PersistMode.kPersistParameters
+            );
 
-    /**
-     * Sets the output range of the motor.
-     * @param min - the minimum output of the motor
-     * @param max - the maximum output of the motor
-     * @return The motor now set to the specified output range
-     */
-    public Motor outputRange(double min, double max) {
-        config.closedLoop.outputRange(min, max);
-        return this;
-    }
+            return new Motor(this);
+        }
 
-    /**
-     * Sets the forward soft limit of the motor.
-     * @param limit - the forward soft limit of the motor
-     * @return The motor now set to the specified forward soft limit
-     */
-    public Motor forwardSoftLimit(double limit) {
-        config.softLimit
-            .forwardSoftLimitEnabled(true)
-            .forwardSoftLimit(limit);
-        return this;
-    }
+        /**
+         * Sets the amp limit of the motor. Amps must be greater than 0.
+         * @param amps - the amp limit of the motor
+         * @return The motor now set with a new amp limit
+         */
+        public Unconfigured currentLimit(int amps) {
+            if (amps <= 0) {
+                throw new IllegalArgumentException(
+                    "Current limit must be greater than zero; currently set to " + amps + " amps"
+                );
+            }
+            config.smartCurrentLimit(amps);
+            return this;
+        }
 
-    /**
-     * Sets the reverse soft limit of the motor.
-     * @param limit - the reverse soft limit of the motor
-     * @return The motor now set to the specified reverse soft limit
-     */
-    public Motor reverseSoftLimit(double limit) {
-        config.softLimit
-            .reverseSoftLimitEnabled(true)
-            .reverseSoftLimit(limit);
-        return this;
-    }
+        /**
+         * Sets the inversion of the motor.
+         * @param inverted - whether the motor is inverted or not
+         * @return The motor now set to inverted or not inverted
+         */
+        public Unconfigured inverted(boolean inverted) {
+            config.inverted(inverted);
+            return this;
+        }
 
-    /**
-     * Adds a follower motor to this motor object.
-     * 
-     * @param follower - the follower motor
-     * @param inverted - whether the follower motor is to be inverted
-     */
-    public void addFollower(Motor follower, boolean inverted) {
+        /**
+         * Sets the idle mode of the motor.
+         * @param idleMode - the idle mode of the motor (kCoast or kBrake)
+         * @return The motor now set to the specified idle mode
+         */
+        public Unconfigured idleMode(IdleMode idleMode) {
+            config.idleMode(idleMode);
+            return this;
+        }
 
-        if (!follower.canPort.equals(this.canPort)) {
-        throw new IllegalArgumentException(
-            "Follower (ID " + follower.controllerID + ") is on " + follower.canPort
-            + " but leader (ID " + controllerID + ") is on " + canPort);
-    }
+        /**
+         * Sets the pid values of the motor.
+         * @param p - the proportional value of the pid loop
+         * @param i - the integral value of the pid loop
+         * @param d - the derivative value of the pid loop
+         * @return The motor now set to the specified pid values
+         */
+        public Unconfigured pid(double p, double i, double d) {
+            config.closedLoop.pid(p, i, d);
+            return this;
+        }
 
-    if (follower.controllerID == this.controllerID) {
-        throw new IllegalArgumentException("Follower and leader share ID " + controllerID);
-    }
-        follower.config.follow(controllerID, inverted);
-        follower.configure();
+        /**
+         * Sets the feed forward values of the motor.
+         * @param s - the static feed forward value
+         * @param v - the velocity feed forward value
+         * @param a - the acceleration feed forward value
+         * @return The motor now set to the specified feed forward values
+         */
+        public Unconfigured feedForward(double s, double v, double a) {
+            config.closedLoop.feedForward
+                .kS(s)
+                .kV(v)
+                .kA(a);
+            return this;
+        }
+
+        /**
+         * Sets the static feed forward value of the motor.
+         * @param s - the static feed forward value
+         * @return The motor now set to the specified static feed forward value
+         */
+        public Unconfigured kS(double s) {
+            config.closedLoop.feedForward.kS(s);
+            return this;
+        }
+
+        /**
+         * Sets the velocity feed forward value of the motor.
+         * @param v - the velocity feed forward value
+         * @return The motor now set to the specified velocity feed forward value
+         */
+        public Unconfigured kV(double v) {
+            config.closedLoop.feedForward.kV(v);
+            return this;
+        }
+
+        /**
+         * Sets the acceleration feed forward value of the motor.
+         * @param a - the acceleration feed forward value
+         * @return The motor now set to the specified acceleration feed forward value
+         */
+        public Unconfigured kA(double a) {
+            config.closedLoop.feedForward.kA(a);
+            return this;
+        }
+
+        /**
+         * Sets the output range of the motor.
+         * @param min - the minimum output of the motor
+         * @param max - the maximum output of the motor
+         * @return The motor now set to the specified output range
+         */
+        public Unconfigured outputRange(double min, double max) {
+            config.closedLoop.outputRange(min, max);
+            return this;
+        }
+
+        /**
+         * Sets the forward soft limit of the motor.
+         * @param limit - the forward soft limit of the motor
+         * @return The motor now set to the specified forward soft limit
+         */
+        public Unconfigured forwardSoftLimit(double limit) {
+            config.softLimit
+                .forwardSoftLimitEnabled(true)
+                .forwardSoftLimit(limit);
+            return this;
+        }
+
+        /**
+         * Sets the reverse soft limit of the motor.
+         * @param limit - the reverse soft limit of the motor
+         * @return The motor now set to the specified reverse soft limit
+         */
+        public Unconfigured reverseSoftLimit(double limit) {
+            config.softLimit
+                .reverseSoftLimitEnabled(true)
+                .reverseSoftLimit(limit);
+            return this;
+        }
+
+        /**
+         * Makes this motor follow another motor's output.
+         * <p>
+         * The leader must already be configured, which the type system enforces,
+         * since a {@link Motor} only exists after {@code configure()}. Both motors
+         * must be on the same CAN bus. This motor keeps its own current limit and
+         * other settings; only its output tracks the leader.
+         * <p>
+         * Do not also call {@link #inverted(boolean)} on a follower. Use the
+         * {@code inverted} parameter here to set its direction relative to the leader.
+         *
+         * @param leader   - the already-configured motor to follow
+         * @param inverted - true if this motor should spin opposite to the leader
+         * @return This builder, for chaining
+         * @throws IllegalArgumentException if the motors are on different CAN buses
+         *                                  or share the same ID
+         */
+        public Unconfigured follow(Motor leader, boolean inverted) {
+            if (!controller.getCanPort().equals(leader.canPort)) {
+                throw new IllegalArgumentException("Follower and leader are on different CAN buses");
+            }
+
+            if (controller.getDeviceId() == leader.controllerID) {
+                throw new IllegalArgumentException("Follower and leader share ID " + leader.controllerID);
+            }
+
+            config.follow(leader.controllerID, inverted);
+
+            return this;
+        }
     }
 }

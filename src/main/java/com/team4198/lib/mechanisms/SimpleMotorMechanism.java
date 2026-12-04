@@ -23,12 +23,6 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             constants.getLeader(),
             constants.getName() + " has no leader motor"
         );
-
-        for (var f : constants.getFollowers()) {
-            leader.addFollower(f.motor(), f.inverted());
-        }
-
-        leader.configure();
     }
 
     /**

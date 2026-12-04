@@ -12,7 +12,7 @@ public class SimpleMotorMechanismConstants {
 
     private Motor leader;
 
-    private List<FollowerConfig> followers = new ArrayList<>();
+    private List<Motor> followers = new ArrayList<>();
 
     public SimpleMotorMechanismConstants(String name) {
         this.name = name;
@@ -33,24 +33,16 @@ public class SimpleMotorMechanismConstants {
     }
 
     /**
-     * @param follower - a follower motor to add to follower the leader
+     * @param follower - a follower motor to add to follow the leader
      */
     public void addFollower(Motor follower) {
-        addFollower(follower, false);
-    }
-
-    /**
-     * @param follower - a follower motor to add to follow the leader
-     * @param inverted - whether or not the follower is inverted compared to the leader
-     */
-    public void addFollower(Motor follower, boolean inverted) {
         if (leader == null) {
             throw new IllegalArgumentException(
                 "Must have a leader motor before you add a follower motor"
             );
         }
 
-        followers.add(new FollowerConfig(follower, inverted));
+        followers.add(follower);
     }
 
     /**
@@ -68,13 +60,13 @@ public class SimpleMotorMechanismConstants {
         if (index < 0 || index > followers.size() - 1) {
             throw new IllegalArgumentException("Index is out of bounds");
         }
-        return followers.get(index).motor();
+        return followers.get(index);
     }
 
     /**
      * @return The list of follower motors in this config
      */
-    public List<FollowerConfig> getFollowers() {
+    public List<Motor> getFollowers() {
         return Collections.unmodifiableList(followers);
     }
 }

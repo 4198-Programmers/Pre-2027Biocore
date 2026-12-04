@@ -17,8 +17,9 @@ public class ExampleConstants {
 
     static {
         CONFIG.setLeader(
-            Motor.NEO_550(CAN_PORT, MOTOR_ID)
+            Motor.neo550(CAN_PORT, MOTOR_ID)
                 .inverted(true)
+                .configure()
         );
     }
 }
