@@ -4,9 +4,8 @@ import org.wpilib.hardware.bus.CANPort;
 
 import com.team4198.lib.mechanisms.Motor;
 import com.team4198.lib.mechanisms.SimpleMotorMechanismConstants;
-import com.team4198.lib.mechanisms.Motor.ControllerType;
 
-public class ExampleMechanismConstants {
+public class ExampleConstants {
 
     public static final CANPort CAN_PORT = CANPort.CAN_D1; // TODO: Set CANPort
 
@@ -18,7 +17,7 @@ public class ExampleMechanismConstants {
 
     static {
         CONFIG.setLeader(
-            new Motor(CAN_PORT, ControllerType.kSparkMax, MOTOR_ID)
+            Motor.NEO_550(CAN_PORT, MOTOR_ID)
                 .inverted(true)
         );
     }

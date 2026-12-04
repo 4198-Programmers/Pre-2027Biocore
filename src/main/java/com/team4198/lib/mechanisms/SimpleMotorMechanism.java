@@ -7,8 +7,6 @@ import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.telemetry.Telemetry;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     
     protected final SimpleMotorMechanismConstants constants;
@@ -29,13 +27,15 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
         for (var f : constants.getFollowers()) {
             leader.addFollower(f.motor(), f.inverted());
         }
+
+        leader.configure();
     }
 
     /**
      * Logs position, velocity and current of the leader motor.
      */
     @Override
-    public void loggingPeriodic() {
+    public void periodic() {
         Telemetry.log(getName() + "/position", getPosition());
         Telemetry.log(getName() + "/velocity", getVelocity());
         Telemetry.log(getName() + "/current", getCurrent());
@@ -55,7 +55,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             coroutine.park();
         })
         .whenCanceled(leader::stop)
-        .named(getName() + "Run at Percent Command");
+        .named(getName() + "/Run at Percent Command");
     }
 
     /**
@@ -73,7 +73,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             }
         })
         .whenCanceled(leader::stop)
-        .named(getName() + "Run at Supplied Percent Command");
+        .named(getName() + "/Run at Supplied Percent Command");
     }
 
     /**
@@ -89,7 +89,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())
-        .named(getName() + "Run at RPM Command");
+        .named(getName() + "/Run at RPM Command");
     }
 
     /**
@@ -105,7 +105,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             coroutine.park();
         })
         .whenCanceled(() -> leader.stop())
-        .named(getName() + "To Position Command");
+        .named(getName() + "/To Position Command");
     }
 
     /**
@@ -120,7 +120,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command zero() {
         return run(coroutine -> leader.resetPositionTo(0))
-            .named(getName() + "Zero Command");
+            .named(getName() + "/Zero Command");
     }
 
     /**

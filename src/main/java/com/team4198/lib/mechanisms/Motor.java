@@ -1,5 +1,6 @@
 package com.team4198.lib.mechanisms;
 
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
 
 import com.revrobotics.spark.SparkLowLevel.ControlType;
@@ -21,7 +22,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * Class designed to make the process of writing and teaching FRC programming 
  * easier for the 4198 RoboCats. 
  * <p>
- * Only supports brushless NEO, NEO 2.0, NEO 550, and NEO Vortex motors. 
+ * Only supports brushless NEO 2.0, NEO 550, and NEO Vortex motors. 
  */
 public class Motor {
 
@@ -38,9 +39,9 @@ public class Motor {
     }
 
     /**
-     * Controller type of the motor; either spark max or spark flex.
+     * CANPort of the motor; purpose is to differentiate between different CAN buses.
      */
-    protected final ControllerType controllerType;
+    protected final CANPort canPort;
 
     /**
      * ID of the motor controller; purpose is to differentiate between different motor controllers.
@@ -48,9 +49,9 @@ public class Motor {
     protected final int controllerID;
 
     /**
-     * CANPort of the motor; purpose is to differentiate between different CAN buses.
+     * Controller type of the motor; either spark max or spark flex.
      */
-    protected final CANPort canPort;
+    protected final ControllerType controllerType;
 
     /**
      * The motor controller.
@@ -73,64 +74,101 @@ public class Motor {
     protected final SparkClosedLoopController pid;
 
     /**
-     * Motor object that simplifies the process of editing a motor. You can
-     * easily edit the config of the motor by using the methods below.
+     * Creates a new motor object with a {@link SparkMax} object as its controller.
      * 
-     * @param canPort - {@link CANPort} of the motor
-     * @param controllerType - {@link ControllerType} (kSparkMax or kSparkFlex)
-     * @param controllerID - ID of the motor controller
+     * @param spark - {@link SparkMax} motor controller of the motor
+     * @param currentLimitAmps - the default current limit  of the motor in amps
      */
-    public Motor(CANPort canPort, ControllerType controllerType, int controllerID) {
+    private Motor(SparkMax spark, int currentLimitAmps) {
         
-        this.canPort = canPort;
+        this.canPort = spark.getCanPort();
 
-        this.controllerType = controllerType;
+        this.controllerID = spark.getDeviceId();
 
-        this.controllerID = controllerID;
+        this.controllerType = ControllerType.kSparkMax;
 
-        switch (controllerType) {
+        this.controller = spark;
 
-            case kSparkMax -> {
+        this.config = new SparkMaxConfig()
+            .smartCurrentLimit(currentLimitAmps);
 
-                SparkMax max = new SparkMax(canPort, controllerID, MotorType.kBrushless);
-
-                this.controller = max;
-
-                this.config = new SparkMaxConfig();
-
-                this.encoder = max.getEncoder();
-            }
-
-            case kSparkFlex -> {
-
-                SparkFlex flex = new SparkFlex(canPort, controllerID, MotorType.kBrushless);
-
-                this.controller = flex;
-
-                this.config = new SparkFlexConfig();
-
-                this.encoder = flex.getEncoder();
-            }
-
-            default -> throw new IllegalArgumentException(
-                "Unsupported controller type: " + controllerType
-            );
-        }
+        this.encoder = spark.getEncoder();
 
         this.pid = controller.getClosedLoopController();
 
-        configure();
     }
 
     /**
-     * Applies the motor config.
+     * Creates a new motor object with a {@link SparkFlex} object as its controller.
+     * 
+     * @param spark - {@link SparkFlex} motor controller of the motor
+     * @param currentLimitAmps - the default current limit of the motor in amps
      */
-    public void configure() {
+    private Motor(SparkFlex spark, int currentLimitAmps) {
+
+        this.canPort = spark.getCanPort();
+
+        this.controllerID = spark.getDeviceId();
+
+        this.controllerType = ControllerType.kSparkFlex;
+
+        this.controller = spark;
+
+        this.config = new SparkFlexConfig().smartCurrentLimit(currentLimitAmps);
+
+        this.encoder = spark.getEncoder();
+
+        this.pid = spark.getClosedLoopController();
+
+    }
+
+    /**
+     * @param canPort - {@link CANPort} of the motor
+     * @param controllerID - ID of the motor controller
+     * @return A new NEO 2.0 Motor object with a SparkMax motor controller
+     */
+    public static Motor NEO_2(CANPort canPort, int controllerID) {
+        return new Motor(
+            new SparkMax(canPort, controllerID, MotorType.kBrushless), 
+            40
+        );
+    }
+
+    /**
+     * @param canPort - {@link CANPort} of the motor
+     * @param controllerID - ID of the motor controller
+     * @return A new NEO 550 Motor object with a SparkMax motor controller
+     */
+    public static Motor NEO_550(CANPort canPort, int controllerID) {
+        return new Motor(
+            new SparkMax(canPort, controllerID, MotorType.kBrushless), 
+            20
+        );
+    }
+
+    /**
+     * @param canPort - {@link CANPort} of the motor
+     * @param controllerID - ID of the motor controller
+     * @return A new NEO Vortex object with a SparkFlex motor controller
+     */
+    public static Motor NEO_VORTEX(CANPort canPort, int controllerID) {
+        return new Motor(
+            new SparkFlex(canPort, controllerID, MotorType.kBrushless), 
+            60
+        );
+    }
+
+    /**
+     * Applies the motor config. MUST be applied at the end of motor configs.
+     */
+    public Motor configure() {
         controller.configure(
             config, 
-            ResetMode.kNoResetSafeParameters, 
+            ResetMode.kResetSafeParameters, 
             PersistMode.kPersistParameters
         );
+
+        return this;
     }
 
     /**
@@ -267,10 +305,20 @@ public class Motor {
 
             case kVelocity -> stpnt - getVelocity();
 
-            default -> throw new IllegalStateException(
-                "Only ControlType.kPosition and ControlType.kVelocity are supported."
-            );
+            default -> {
+                DriverStationErrors.reportWarning(
+                    "getError() method not applicable; control type is not set to kPosition or kVelocity", 
+                    false
+                );
+
+                yield Double.NaN;
+            }
         };
+    }
+
+    public Motor currentLimit(int amps) {
+        config.smartCurrentLimit(amps);
+        return this;
     }
 
     /**
@@ -289,7 +337,6 @@ public class Motor {
      */
     public Motor inverted(boolean inverted) {
         config.inverted(inverted);
-        configure();
         return this;
     }
 
@@ -300,7 +347,6 @@ public class Motor {
      */
     public Motor idleMode(IdleMode idleMode) {
         config.idleMode(idleMode);
-        configure();
         return this;
     }
 
@@ -313,7 +359,6 @@ public class Motor {
      */
     public Motor pid(double p, double i, double d) {
         config.closedLoop.pid(p, i, d);
-        configure();
         return this;
     }
 
@@ -329,7 +374,6 @@ public class Motor {
             .kS(s)
             .kV(v)
             .kA(a);
-        configure();
         return this;
     }
 
@@ -340,7 +384,6 @@ public class Motor {
      */
     public Motor kS(double s) {
         config.closedLoop.feedForward.kS(s);
-        configure();
         return this;
     }
 
@@ -351,7 +394,6 @@ public class Motor {
      */
     public Motor kV(double v) {
         config.closedLoop.feedForward.kV(v);
-        configure();
         return this;
     }
 
@@ -362,7 +404,6 @@ public class Motor {
      */
     public Motor kA(double a) {
         config.closedLoop.feedForward.kA(a);
-        configure();
         return this;
     }
 
@@ -374,7 +415,6 @@ public class Motor {
      */
     public Motor outputRange(double min, double max) {
         config.closedLoop.outputRange(min, max);
-        configure();
         return this;
     }
 
@@ -387,7 +427,6 @@ public class Motor {
         config.softLimit
             .forwardSoftLimitEnabled(true)
             .forwardSoftLimit(limit);
-        configure();
         return this;
     }
 
@@ -400,7 +439,6 @@ public class Motor {
         config.softLimit
             .reverseSoftLimitEnabled(true)
             .reverseSoftLimit(limit);
-        configure();
         return this;
     }
 
@@ -411,6 +449,16 @@ public class Motor {
      * @param inverted - whether the follower motor is to be inverted
      */
     public void addFollower(Motor follower, boolean inverted) {
+
+        if (!follower.canPort.equals(this.canPort)) {
+        throw new IllegalArgumentException(
+            "Follower (ID " + follower.controllerID + ") is on " + follower.canPort
+            + " but leader (ID " + controllerID + ") is on " + canPort);
+    }
+
+    if (follower.controllerID == this.controllerID) {
+        throw new IllegalArgumentException("Follower and leader share ID " + controllerID);
+    }
         follower.config.follow(controllerID, inverted);
         follower.configure();
     }

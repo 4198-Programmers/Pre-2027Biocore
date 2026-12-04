@@ -4,40 +4,44 @@
 
 package first.robot;
 
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.framework.OpModeRobot;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
+import first.robot.mechanisms.example.ExampleMechanism;
+
 public class Robot extends OpModeRobot {
 
-  private final RobotContainer container = RobotContainer.getInstance();
+	// The robot's controllers are defined here...
+	private final CommandXboxController driver = new CommandXboxController(0);
+	private final CommandXboxController operator = new CommandXboxController(1);
 
-  private String opMode;
+	public final ExampleMechanism example = new ExampleMechanism();
 
-  public Robot() {
-    opMode = super.getOpMode();
-  }
+	public Robot() {}
 
-  /** This method is called once when the Driver Station connects */
-  @Override
-  public void driverStationConnected() {}
+	/** This method is called once when the Driver Station connects */
+	@Override
+	public void driverStationConnected() {
+		DriverStationDisplay.addKeyedLine(
+			"connected",
+			"Driver Station has connected."
+		);
+	}
 
-  /** This method is called periodically when no opmode is selected */
-  @Override
-  public void nonePeriodic() {}
+	/** This method is called periodically when no opmode is selected */
+	@Override
+	public void nonePeriodic() {}
 
-  /** This method is called periodically when an opmode is selected */
-  @Override
-  public void robotPeriodic() {
-    if (!super.getOpMode().equals(opMode)) {
-      container.configureBindings(super.getOpMode());
-      opMode = super.getOpMode();
-    }
+	/** This method is called periodically when an opmode is selected */
+	@Override
+	public void robotPeriodic() {
 
-    PeriodicMechanism.runAllInputPeriodics();
+		PeriodicMechanism.runPeriodics();
 
-    PeriodicMechanism.runAllLoggingPeriodics();
-
-    PeriodicMechanism.runAllOutputPeriodics();
-  }
+		Scheduler.getDefault().run();
+	}
 }

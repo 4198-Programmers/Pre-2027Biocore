@@ -22,38 +22,13 @@ public abstract class PeriodicMechanism implements Mechanism {
     }
 
     /**
-     * Reads hardware inputs and updates the mechanism's state. This method is 
-     * called once per loop iteration.
+     * Method that is called periodically (~20ms)
      */
-    public abstract void inputPeriodic();
+    public abstract void periodic();
 
-    /**
-     * Logs the mechanism's state (use for debugging). This method is called 
-     * once per loop iteration.
-     */
-    public abstract void loggingPeriodic();
-
-    /**
-     * Writes outputs to hardware based on the mechanism's state. This method is 
-     * called once per loop iteration.
-     */
-    public abstract void outputPeriodic();
-
-    public static void runAllInputPeriodics() {
+    public static void runPeriodics() {
         for (PeriodicMechanism mechanism : mechanisms) {
-            mechanism.inputPeriodic();
-        }
-    }
-
-    public static void runAllLoggingPeriodics() {
-        for (PeriodicMechanism mechanism : mechanisms) {
-            mechanism.loggingPeriodic();
-        }
-    }
-
-    public static void runAllOutputPeriodics() {
-        for (PeriodicMechanism mechanism : mechanisms) {
-            mechanism.outputPeriodic();
+            mechanism.periodic();
         }
     }
 }
