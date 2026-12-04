@@ -7,7 +7,7 @@ import org.wpilib.command3.Mechanism;
 
 public abstract class PeriodicMechanism implements Mechanism {
 
-    public static List<PeriodicMechanism> mechanisms = new ArrayList<>();
+    private static List<PeriodicMechanism> mechanisms = new ArrayList<>();
 
     protected final String name;
 

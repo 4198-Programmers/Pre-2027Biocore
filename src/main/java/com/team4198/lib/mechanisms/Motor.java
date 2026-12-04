@@ -18,11 +18,22 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 /**
- * <p>
- * Class designed to make the process of writing and teaching FRC programming 
- * easier for the 4198 RoboCats. 
- * <p>
- * Only supports brushless NEO 2.0, NEO 550, and NEO Vortex motors. 
+ * A thin wrapper around REV brushless motors and their controllers, built to make
+ * writing and teaching FRC code easier for the 4198 RoboCats.
+ *
+ * <p>Motors are created through a staged builder: choose a factory method
+ * ({@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you
+ * need on the returned {@link Unconfigured} object, and finish with
+ * {@link Unconfigured#configure()} to get a usable {@code Motor}.
+ *
+ * <p>Only brushless motors are supported, and each must be paired with the
+ * controller below. The factory methods create the correct controller for you.
+ *
+ * <ul>
+ *   <li>NEO 2.0 uses a SparkMax</li>
+ *   <li>NEO 550 uses a SparkMax</li>
+ *   <li>NEO Vortex uses a SparkFlex</li>
+ * </ul>
  */
 public class Motor {
 
@@ -201,6 +212,13 @@ public class Motor {
      */
     public double getVoltage() {
         return controller.getBusVoltage().get();
+    }
+
+    /**
+     * @return The motor temperature in degrees Celsius
+     */
+    public double getTemp() {
+        return controller.getMotorTemperature().get();
     }
 
     /**

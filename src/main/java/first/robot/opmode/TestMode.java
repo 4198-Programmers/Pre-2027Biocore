@@ -1,5 +1,6 @@
 package first.robot.opmode;
 
+import org.wpilib.command3.Scheduler;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Utility;
 
@@ -28,7 +29,9 @@ public class TestMode extends PeriodicOpMode {
 
     /* Called when the robot is disabled */
     @Override
-    public void end() {}
+    public void end() {
+        Scheduler.getDefault().cancelAll();
+    }
 
     /* Called when the op mode is switched */
     @Override
