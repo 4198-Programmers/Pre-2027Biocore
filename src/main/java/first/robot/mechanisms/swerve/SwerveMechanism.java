@@ -27,6 +27,8 @@ public class SwerveMechanism extends PeriodicMechanism {
 
         super("Swerve Mechanism");
 
+        var directory = new File(Filesystem.getDeployDirectory(), "swerve/base");
+
         var cfg = new SwerveDriveConfig()
             .withStartingPose(new Pose2d(3, 3, Rotation2d.ZERO))
             .withMechanism(this)
@@ -37,10 +39,7 @@ public class SwerveMechanism extends PeriodicMechanism {
             .withRotationController(SwerveConstants.ROTATION_PID)
             .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH));
 
-        drive = SwerveParser.createSwerveDrive(
-            new File(Filesystem.getDeployDirectory(), "swerve/base"), 
-            cfg
-        );
+        drive = SwerveParser.createSwerveDrive(directory, cfg);
     }
 
     @Override
