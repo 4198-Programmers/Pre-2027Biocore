@@ -26,6 +26,13 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  */
 public class Motor {
 
+    public static final int NEO_2_DEFAULT_CURRENT_LIMIT = 40;
+
+    public static final int NEO_550_DEFAULT_CURRENT_LIMIT = 20;
+
+    public static final int NEO_VORTEX_DEFAULT_CURRENT_LIMIT = 60;
+
+
     /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
      */
@@ -84,7 +91,7 @@ public class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit(40),
+            new SparkMaxConfig().smartCurrentLimit(NEO_2_DEFAULT_CURRENT_LIMIT),
             spark.getEncoder()
         );
     }
@@ -101,7 +108,7 @@ public class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit(20),
+            new SparkMaxConfig().smartCurrentLimit(NEO_550_DEFAULT_CURRENT_LIMIT),
             spark.getEncoder()
         );
     }
@@ -118,7 +125,7 @@ public class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkFlexConfig().smartCurrentLimit(60),
+            new SparkFlexConfig().smartCurrentLimit(NEO_VORTEX_DEFAULT_CURRENT_LIMIT),
             spark.getEncoder()
         );
     }
