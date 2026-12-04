@@ -26,12 +26,11 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  */
 public class Motor {
 
-    public static final int NEO_2_DEFAULT_CURRENT_LIMIT = 40;
+    private static final int NEO_2_DEFAULT_CURRENT_LIMIT = 40;
 
-    public static final int NEO_550_DEFAULT_CURRENT_LIMIT = 20;
+    private static final int NEO_550_DEFAULT_CURRENT_LIMIT = 20;
 
-    public static final int NEO_VORTEX_DEFAULT_CURRENT_LIMIT = 60;
-
+    private static final int NEO_VORTEX_DEFAULT_CURRENT_LIMIT = 60;
 
     /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
