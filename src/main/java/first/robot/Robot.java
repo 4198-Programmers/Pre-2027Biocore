@@ -4,10 +4,13 @@
 
 package first.robot;
 
+import static org.wpilib.units.Units.Seconds;
+
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.framework.OpModeRobot;
+import org.wpilib.system.Notifier;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
@@ -23,6 +26,8 @@ public class Robot extends OpModeRobot {
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
 	public final SwerveMechanism swerve = new SwerveMechanism();
+
+	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 
 	public Robot() {}
 
@@ -46,5 +51,11 @@ public class Robot extends OpModeRobot {
 		PeriodicMechanism.runPeriodics();
 
 		Scheduler.getDefault().run();
+	}
+
+	@Override
+	public void simulationInit() {
+		simulationNotifier.setName("Swerve Simulation");
+		simulationNotifier.startPeriodic(SwerveMechanism.SIMULATION_PERIOD.in(Seconds));
 	}
 }
