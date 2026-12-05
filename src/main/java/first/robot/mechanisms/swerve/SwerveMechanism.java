@@ -1,7 +1,5 @@
 package first.robot.mechanisms.swerve;
 
-import static org.wpilib.units.Units.Milliseconds;
-
 import java.io.File;
 import java.util.function.Supplier;
 
@@ -9,9 +7,11 @@ import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.system.Filesystem;
-import org.wpilib.units.measure.Time;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 import com.team4198.lib.util.RobotInfo;
@@ -24,8 +24,6 @@ import yams.core.telemetry.SwerveDriveTelemetryConfig;
 import yams.core.telemetry.enums.TelemetryVerbosity;
 
 public class SwerveMechanism extends PeriodicMechanism {
-
-    public static final Time SIMULATION_PERIOD = Milliseconds.of(1);
 
     private final SwerveDrive drive;
 
@@ -45,7 +43,7 @@ public class SwerveMechanism extends PeriodicMechanism {
             .withRotationController(SwerveConstants.ROTATION_PID)
             .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH));
 
-        var motorConfig = new SmartMotorControllerConfig(this).withSimulationPeriod(SIMULATION_PERIOD);
+        var motorConfig = new SmartMotorControllerConfig(this).withSimulationPeriod(SwerveConstants.SIMULATION_PERIOD);
 
         drive = SwerveParser.createSwerveDrive(directory, cfg, motorConfig);
     }
@@ -113,5 +111,9 @@ public class SwerveMechanism extends PeriodicMechanism {
 
     public Rotation2d getHeading() {
         return drive.getGyroRotation3d().toRotation2d();
+    }
+
+    public void addVisionMeasurement(Pose2d robotPose, double timestampSeconds, Matrix<N3, N1> stdDevs) {
+        drive.addVisionMeasurement(robotPose, timestampSeconds, stdDevs);
     }
 }

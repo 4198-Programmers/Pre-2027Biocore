@@ -15,7 +15,9 @@ import org.wpilib.system.Notifier;
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
 import first.robot.mechanisms.example.ExampleMechanism;
+import first.robot.mechanisms.swerve.SwerveConstants;
 import first.robot.mechanisms.swerve.SwerveMechanism;
+import first.robot.mechanisms.vision.VisionMechanism;
 
 public class Robot extends OpModeRobot {
 
@@ -26,6 +28,7 @@ public class Robot extends OpModeRobot {
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
 	public final SwerveMechanism swerve = new SwerveMechanism();
+	public final VisionMechanism vision = new VisionMechanism(swerve::addVisionMeasurement, swerve::getPose);
 
 	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 
@@ -56,6 +59,6 @@ public class Robot extends OpModeRobot {
 	@Override
 	public void simulationInit() {
 		simulationNotifier.setName("Swerve Simulation");
-		simulationNotifier.startPeriodic(SwerveMechanism.SIMULATION_PERIOD.in(Seconds));
+		simulationNotifier.startPeriodic(SwerveConstants.SIMULATION_PERIOD.in(Seconds));
 	}
 }
