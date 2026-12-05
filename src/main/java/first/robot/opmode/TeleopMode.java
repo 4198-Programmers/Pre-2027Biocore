@@ -30,6 +30,10 @@ public class TeleopMode extends PeriodicOpMode {
         .withScaleTranslation(0.5)
         .withScaleRotation(0.5)
         .withAllianceRelativeControl();
+
+        RobotModeTriggers.teleop().whileTrue(
+            robot.swerve.driveCommand(stream)
+        );
     }
 
     /* Called periodically when the robot is disabled */
@@ -42,11 +46,7 @@ public class TeleopMode extends PeriodicOpMode {
 
     /* Called periodically when enabled */
     @Override
-    public void periodic() {
-        RobotModeTriggers.teleop().whileTrue(
-            robot.swerve.driveCommand(stream)
-        );
-    }
+    public void periodic() {}
 
     /* Called when the robot is disabled */
     @Override
