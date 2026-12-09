@@ -13,9 +13,11 @@ import org.wpilib.framework.OpModeRobot;
 import org.wpilib.system.Notifier;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
+import com.team4198.lib.vision.objectDetection.GamePieceRegistry;
 
 import first.robot.mechanisms.example.ExampleMechanism;
 import first.robot.mechanisms.swerve.SwerveMechanism;
+import first.robot.mechanisms.vision.VisionMechanism;
 
 public class Robot extends OpModeRobot {
 
@@ -26,6 +28,9 @@ public class Robot extends OpModeRobot {
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
 	public final SwerveMechanism swerve = new SwerveMechanism();
+
+	public final GamePieceRegistry registry = new GamePieceRegistry();
+	public final VisionMechanism vision = new VisionMechanism(registry);
 
 	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 

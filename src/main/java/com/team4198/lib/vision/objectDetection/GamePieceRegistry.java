@@ -1,5 +1,6 @@
 package com.team4198.lib.vision.objectDetection;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -7,7 +8,7 @@ import java.util.List;
  */
 public class GamePieceRegistry {
 
-    private List<TrackedGamePiece> gamePieces = List.of();
+    private List<TrackedGamePiece> gamePieces = new ArrayList<>();
 
     public GamePieceRegistry() {}
 
@@ -24,5 +25,12 @@ public class GamePieceRegistry {
      */
     public void clear() {
         gamePieces.clear();
+    }
+
+    /**
+     * @return A list of registered {@link TrackedGamePiece}s
+     */
+    public List<TrackedGamePiece> getGamePieces() {
+        return List.copyOf(gamePieces);
     }
 }
