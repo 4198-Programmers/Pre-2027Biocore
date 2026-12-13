@@ -6,6 +6,7 @@ import org.wpilib.hardware.bus.CANPort;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.PersistMode;
+import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkBase;
@@ -35,7 +36,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  *   <li>NEO Vortex uses a SparkFlex</li>
  * </ul>
  */
-public class Motor {
+public final class Motor {
 
     private static final int NEO_2_DEFAULT_CURRENT_LIMIT = 40;
 
@@ -43,35 +44,38 @@ public class Motor {
 
     private static final int NEO_VORTEX_DEFAULT_CURRENT_LIMIT = 60;
 
+    private static final double NEO_2_FREE_RPM = 5676;
+
+    private static final double NEO_550_FREE_RPM = 11000;
+
+    private static final double NEO_VORTEX_FREE_RPM = 6784;
+
     /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
      */
-    protected final CANPort canPort;
+    private final CANPort canPort;
 
     /**
      * ID of the motor controller; purpose is to differentiate between different motor controllers.
      */
-    protected final int controllerID;
+    private final int controllerID;
 
     /**
      * The motor controller.
      */
-    protected final SparkBase controller;
-
-    /**
-     * The config of the motor; used to set things like inversion, pid values, and idle mode.
-     */
-    protected final SparkBaseConfig config;
+    private final SparkBase controller;
 
     /**
      * The encoder of the motor; used to measure the rotation of the motor in rotations
      */
-    protected final RelativeEncoder encoder;
+    private final RelativeEncoder encoder;
+
+    private final double freeSpinRPM;
 
     /**
      * The pid loop controller of the motor; used to control how the motor reaches its desired speed
      */
-    protected final SparkClosedLoopController pid;
+    private final SparkClosedLoopController pid;
 
     private Motor(Unconfigured builder) {
 
@@ -81,11 +85,11 @@ public class Motor {
 
         this.controller = builder.controller;
 
-        this.config = builder.config;
-
         this.encoder = builder.encoder;
 
         this.pid = builder.controller.getClosedLoopController();
+
+        this.freeSpinRPM = builder.freeSpinRPM;
 
     }
 
@@ -102,7 +106,8 @@ public class Motor {
         return new Unconfigured(
             spark, 
             new SparkMaxConfig().smartCurrentLimit(NEO_2_DEFAULT_CURRENT_LIMIT),
-            spark.getEncoder()
+            spark.getEncoder(),
+            NEO_2_FREE_RPM
         );
     }
 
@@ -119,7 +124,8 @@ public class Motor {
         return new Unconfigured(
             spark, 
             new SparkMaxConfig().smartCurrentLimit(NEO_550_DEFAULT_CURRENT_LIMIT),
-            spark.getEncoder()
+            spark.getEncoder(),
+            NEO_550_FREE_RPM
         );
     }
 
@@ -136,7 +142,8 @@ public class Motor {
         return new Unconfigured(
             spark, 
             new SparkFlexConfig().smartCurrentLimit(NEO_VORTEX_DEFAULT_CURRENT_LIMIT),
-            spark.getEncoder()
+            spark.getEncoder(),
+            NEO_VORTEX_FREE_RPM
         );
     }
 
@@ -193,6 +200,10 @@ public class Motor {
         return encoder.getVelocity().get();
     }
 
+    public double getMaxVelocity() {
+        return freeSpinRPM;
+    }
+
     /**
      * @return The encoder position in rotations
      */
@@ -210,7 +221,7 @@ public class Motor {
     /**
      * @return The motor controller's bus voltage in Volts
      */
-    public double getVoltage() {
+    public double getBusVoltage() {
         return controller.getBusVoltage().get();
     }
 
@@ -276,13 +287,17 @@ public class Motor {
 
         private final RelativeEncoder encoder;
 
-        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder) {
+        private final double freeSpinRPM;
+
+        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder, double freeSpinRPM) {
 
             this.controller = controller;
 
             this.config = config;
 
             this.encoder = encoder;
+
+            this.freeSpinRPM = freeSpinRPM;
         }
 
         /**
@@ -293,11 +308,18 @@ public class Motor {
          * @return A {@link Motor} object now configured from the {@link Unconfigured} stage
          */
         public Motor configure() {
-            controller.configure(
+            var error = controller.configure(
                 config, 
                 ResetMode.kResetSafeParameters, 
                 PersistMode.kPersistParameters
             );
+
+            if (error != REVLibError.kOk) {
+                DriverStationErrors.reportError(
+                    "Motor " + controller.getDeviceId() + " config failed: " + error, 
+                    false
+                );
+            }
 
             return new Motor(this);
         }
@@ -351,9 +373,9 @@ public class Motor {
 
         /**
          * Sets the feed forward values of the motor.
-         * @param s - the static feed forward value
-         * @param v - the velocity feed forward value
-         * @param a - the acceleration feed forward value
+         * @param s - the static feed forward value (volts)
+         * @param v - the velocity feed forward value (volts per rotation per second)
+         * @param a - the acceleration feed forward value (volts per rotation per second per second)
          * @return The motor now set to the specified feed forward values
          */
         public Unconfigured feedForward(double s, double v, double a) {
