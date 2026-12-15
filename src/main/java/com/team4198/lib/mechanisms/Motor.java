@@ -1,3 +1,8 @@
+// Copyright (c) 2026 FRC Team 4198 - RoboCats
+//
+// Use of this source code is governed by the MIT license that can be
+// found in the LICENSE file at the root directory of this project.
+
 package com.team4198.lib.mechanisms;
 
 import static org.wpilib.units.Units.*;
