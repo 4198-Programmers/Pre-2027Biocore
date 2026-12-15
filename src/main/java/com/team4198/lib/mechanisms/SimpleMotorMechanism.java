@@ -6,6 +6,10 @@ import java.util.function.DoubleSupplier;
 import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.Measure;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
 
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     
@@ -82,7 +86,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             leader.setVelocityTo(rpm);
             coroutine.park();
         })
-        .whenCanceled(() -> leader.stop())
+        .whenCanceled(leader::stop)
         .named(getName() + "/Run at RPM Command");
     }
 
@@ -98,7 +102,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             leader.setPositionTo(rotations);
             coroutine.park();
         })
-        .whenCanceled(() -> leader.stop())
+        .whenCanceled(leader::stop)
         .named(getName() + "/To Position Command");
     }
 
@@ -120,44 +124,55 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     /**
      * @return The encoder position in rotations
      */
-    public double getPosition() {
+    public Angle getPosition() {
         return leader.getPosition();
     }
 
     /**
      * @return The encoder velocity in rotations per minute
      */
-    public double getVelocity() {
+    public AngularVelocity getVelocity() {
         return leader.getVelocity();
     }
 
     /**
      * @return The setpoint of the motor's pid
      */
-    public double getSetpoint() {
+    public Measure<?> getSetpoint() {
         return leader.getSetpoint();
     }
 
     /**
      * @return The error of the pid loop (setpoint - measurement)
      */
-    public double getError() {
+    public Measure<?> getError() {
         return leader.getError();
     }
 
     /**
-     * @param tolerance - tolerance on either side of the setpoint
+     * @param target    - the position to compare against
+     * @param tolerance - tolerance on either side of the target
      * 
-     * @return True when the measurement is at the setpoint within +/- the tolerance
+     * @return True when the position is within +/- the tolerance of the target
      */
-    public boolean atSetpoint(double tolerance) {
-        return Math.abs(getError()) <= tolerance;
+    public boolean isNear(Angle target, Angle tolerance) {
+        return leader.isNear(target, tolerance);
+    }
+
+    /**
+     * @param target    - the velocity to compare against
+     * @param tolerance - tolerance on either side of the target
+     * 
+     * @return True when the velocity is within +/- the tolerance of the target
+     */
+    public boolean isNear(AngularVelocity target, AngularVelocity tolerance) {
+        return leader.isNear(target, tolerance);
     }
 
     /**
      * @return The motor's output current in Amps
      */
-    public double getCurrent() {
+    public Current getCurrent() {
         return leader.getCurrent();
     }
 

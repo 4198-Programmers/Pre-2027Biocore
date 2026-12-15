@@ -1,7 +1,15 @@
 package com.team4198.lib.mechanisms;
 
+import static org.wpilib.units.Units.*;
+
+
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.Measure;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
 
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -38,17 +46,17 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  */
 public final class Motor {
 
-    private static final int NEO_2_DEFAULT_CURRENT_LIMIT = 40;
+    private static final Current NEO_2_DEFAULT_CURRENT_LIMIT = Amps.of(40);
 
-    private static final int NEO_550_DEFAULT_CURRENT_LIMIT = 20;
+    private static final Current NEO_550_DEFAULT_CURRENT_LIMIT = Amps.of(20);
 
-    private static final int NEO_VORTEX_DEFAULT_CURRENT_LIMIT = 60;
+    private static final Current NEO_VORTEX_DEFAULT_CURRENT_LIMIT = Amps.of(60);
 
-    private static final double NEO_2_FREE_RPM = 5676;
+    private static final AngularVelocity NEO_2_FREE_RPM = RPM.of(5676);
 
-    private static final double NEO_550_FREE_RPM = 11000;
+    private static final AngularVelocity NEO_550_FREE_RPM = RPM.of(11000);
 
-    private static final double NEO_VORTEX_FREE_RPM = 6784;
+    private static final AngularVelocity NEO_VORTEX_FREE_RPM = RPM.of(6784);
 
     /**
      * CANPort of the motor; purpose is to differentiate between different CAN buses.
@@ -70,7 +78,10 @@ public final class Motor {
      */
     private final RelativeEncoder encoder;
 
-    private final double freeSpinRPM;
+    /**
+     * The max rpm of the motor with no resistance
+     */
+    private final AngularVelocity freeSpinRPM;
 
     /**
      * The pid loop controller of the motor; used to control how the motor reaches its desired speed
@@ -105,7 +116,7 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit(NEO_2_DEFAULT_CURRENT_LIMIT),
+            new SparkMaxConfig().smartCurrentLimit((int) NEO_2_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_2_FREE_RPM
         );
@@ -123,7 +134,7 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit(NEO_550_DEFAULT_CURRENT_LIMIT),
+            new SparkMaxConfig().smartCurrentLimit((int) NEO_550_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_550_FREE_RPM
         );
@@ -141,7 +152,7 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkFlexConfig().smartCurrentLimit(NEO_VORTEX_DEFAULT_CURRENT_LIMIT),
+            new SparkFlexConfig().smartCurrentLimit((int) NEO_VORTEX_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_VORTEX_FREE_RPM
         );
@@ -196,26 +207,29 @@ public final class Motor {
     /**
      * @return The encoder velocity in rotations per minute
      */
-    public double getVelocity() {
-        return encoder.getVelocity().get();
+    public AngularVelocity getVelocity() {
+        return RPM.of(encoder.getVelocity().get());
     }
 
-    public double getMaxVelocity() {
+    /**
+     * @return The maximum angular velocity of the motor
+     */
+    public AngularVelocity getMaxVelocity() {
         return freeSpinRPM;
     }
 
     /**
-     * @return The encoder position in rotations
+     * @return The encoder position
      */
-    public double getPosition() {
-        return encoder.getPosition().get();
+    public Angle getPosition() {
+        return Rotations.of(encoder.getPosition().get());
     }
 
     /**
      * @return The motor's output current in Amps
      */
-    public double getCurrent() {
-        return controller.getOutputCurrent().get();
+    public Current getCurrent() {
+        return Amps.of(controller.getOutputCurrent().get());
     }
 
     /**
@@ -247,26 +261,81 @@ public final class Motor {
     }
 
     /**
-     * @return The setpoint of the motor's pid
+     * @return The setpoint of the motor's pid in either an angle or angular velocity
      */
-    public double getSetpoint() {
-        return pid.getSetpoint().get();
-    }
+    public Measure<?> getSetpoint() {
 
-    /**
-     * @return The error of the pid loop (setpoint - measurement)
-     */
-    public double getError() {
+        double setpoint = pid.getSetpoint().get();
 
         var controlType = pid.getControlType();
 
-        var stpnt = getSetpoint();
+        return switch (controlType) {
+
+            case ControlType.kVelocity -> RPM.of(setpoint);
+
+            case ControlType.kPosition -> Rotations.of(setpoint);
+
+            default -> {
+                DriverStationErrors.reportWarning(
+                    "getSetpoint() method not applicable; control type is not set to kPosition or kVelocity", 
+                    false
+                );
+
+                yield Value.of(Double.NaN);
+            }
+        };
+    }
+
+    /**
+     * Digram depiction:
+     * 
+     * <pre>
+     * <-false-|---------------true---------------|-false->
+     * <-------|--tolerance--|target|--tolerance--|------->
+     * </pre>
+     * 
+     * @param target - the target you want to check
+     * @param tolerance - the tolerance on either side of the target
+     * 
+     * @return True if the motor is near the target and within the tolerance
+     */
+    public boolean isNear(Angle target, Angle tolerance) {
+        return getPosition().isNear(target, tolerance);
+    }
+
+    /**
+     * Digram depiction:
+     * 
+     * <pre>
+     * <-false-|---------------true---------------|-false->
+     * <-------|--tolerance--|target|--tolerance--|------->
+     * </pre>
+     * 
+     * @param target - the target you want to check
+     * @param tolerance - the tolerance on either side of the target
+     * 
+     * @return True if the motor is near the target and within the tolerance
+     */
+    public boolean isNear(AngularVelocity target, AngularVelocity tolerance) {
+        return getVelocity().isNear(target, tolerance);
+    }
+
+    /**
+     * @return The error of the pid loop (setpoint - measurement), as an
+     *         {@link Angle} in position mode or an {@link AngularVelocity} in
+     *         velocity mode
+     */
+    public Measure<?> getError() {
+        
+        var controlType = pid.getControlType();
+
+        var stpnt = pid.getSetpoint().get();
 
         return switch (controlType) {
 
-            case kPosition -> stpnt - getPosition();
+            case kPosition -> Rotations.of(stpnt).minus(getPosition());
 
-            case kVelocity -> stpnt - getVelocity();
+            case kVelocity -> RPM.of(stpnt).minus(getVelocity());
 
             default -> {
                 DriverStationErrors.reportWarning(
@@ -274,7 +343,7 @@ public final class Motor {
                     false
                 );
 
-                yield Double.NaN;
+                yield Value.of(Double.NaN);
             }
         };
     }
@@ -287,9 +356,9 @@ public final class Motor {
 
         private final RelativeEncoder encoder;
 
-        private final double freeSpinRPM;
+        private final AngularVelocity freeSpinRPM;
 
-        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder, double freeSpinRPM) {
+        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder, AngularVelocity freeSpinRPM) {
 
             this.controller = controller;
 
