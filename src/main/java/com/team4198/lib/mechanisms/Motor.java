@@ -7,7 +7,6 @@ package com.team4198.lib.mechanisms;
 
 import static org.wpilib.units.Units.*;
 
-
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.units.Measure;
