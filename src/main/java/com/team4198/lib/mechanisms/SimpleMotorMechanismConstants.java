@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.team4198.lib.motor.Motor;
+
 public class SimpleMotorMechanismConstants {
 
     public record FollowerConfig(Motor motor, boolean inverted) {}

@@ -2,8 +2,8 @@ package first.robot.mechanisms.example;
 
 import org.wpilib.hardware.bus.CANPort;
 
-import com.team4198.lib.mechanisms.Motor;
 import com.team4198.lib.mechanisms.SimpleMotorMechanismConstants;
+import com.team4198.lib.motor.Motor;
 
 public class ExampleConstants {
 

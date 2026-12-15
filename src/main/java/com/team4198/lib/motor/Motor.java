@@ -3,7 +3,7 @@
 // Use of this source code is governed by the MIT license that can be
 // found in the LICENSE file at the root directory of this project.
 
-package com.team4198.lib.mechanisms;
+package com.team4198.lib.motor;
 
 import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.RPM;

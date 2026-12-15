@@ -16,6 +16,8 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
 
+import com.team4198.lib.motor.Motor;
+
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     
     protected final SimpleMotorMechanismConstants constants;
