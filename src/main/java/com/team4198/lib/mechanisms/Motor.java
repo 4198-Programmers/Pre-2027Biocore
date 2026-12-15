@@ -5,7 +5,10 @@
 
 package com.team4198.lib.mechanisms;
 
-import static org.wpilib.units.Units.*;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.RPM;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Value;
 
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
@@ -14,8 +17,6 @@ import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
 
-import com.revrobotics.spark.SparkLowLevel.ControlType;
-import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
@@ -23,6 +24,8 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -215,13 +218,6 @@ public final class Motor {
     }
 
     /**
-     * @return The maximum angular velocity of the motor
-     */
-    public AngularVelocity getMaxVelocity() {
-        return freeSpinRPM;
-    }
-
-    /**
      * @return The encoder position
      */
     public Angle getPosition() {
@@ -247,20 +243,6 @@ public final class Motor {
      */
     public double getTemp() {
         return controller.getMotorTemperature().get();
-    }
-
-    /**
-     * @return The CANPort of the motor
-     */
-    public CANPort getCanPort() {
-        return canPort;
-    }
-
-    /**
-     * @return The ID of the motor
-     */
-    public int getID() {
-        return controllerID;
     }
 
     /**
@@ -351,6 +333,27 @@ public final class Motor {
         };
     }
 
+    /**
+     * @return The CANPort of the motor
+     */
+    public CANPort getCanPort() {
+        return canPort;
+    }
+
+    /**
+     * @return The ID of the motor
+     */
+    public int getID() {
+        return controllerID;
+    }
+
+    /**
+     * @return The maximum angular velocity of the motor
+     */
+    public AngularVelocity getMaxVelocity() {
+        return freeSpinRPM;
+    }
+
     public static final class Unconfigured {
 
         private final SparkBase controller;
@@ -370,30 +373,6 @@ public final class Motor {
             this.encoder = encoder;
 
             this.freeSpinRPM = freeSpinRPM;
-        }
-
-        /**
-         * Configures the {@link Unconfigured} motor stage and returns a configured 
-         * {@link Motor} object. Do note that this step must be done last in the configuration 
-         * process.
-         * 
-         * @return A {@link Motor} object now configured from the {@link Unconfigured} stage
-         */
-        public Motor configure() {
-            var error = controller.configure(
-                config, 
-                ResetMode.kResetSafeParameters, 
-                PersistMode.kPersistParameters
-            );
-
-            if (error != REVLibError.kOk) {
-                DriverStationErrors.reportError(
-                    "Motor " + controller.getDeviceId() + " config failed: " + error, 
-                    false
-                );
-            }
-
-            return new Motor(this);
         }
 
         /**
@@ -552,6 +531,30 @@ public final class Motor {
             config.follow(leader.controllerID, inverted);
 
             return this;
+        }
+
+        /**
+         * Configures the {@link Unconfigured} motor stage and returns a configured 
+         * {@link Motor} object. Do note that this step must be done last in the configuration 
+         * process.
+         * 
+         * @return A {@link Motor} object now configured from the {@link Unconfigured} stage
+         */
+        public Motor configure() {
+            var error = controller.configure(
+                config, 
+                ResetMode.kResetSafeParameters, 
+                PersistMode.kPersistParameters
+            );
+
+            if (error != REVLibError.kOk) {
+                DriverStationErrors.reportError(
+                    "Motor " + controller.getDeviceId() + " config failed: " + error, 
+                    false
+                );
+            }
+
+            return new Motor(this);
         }
     }
 }
