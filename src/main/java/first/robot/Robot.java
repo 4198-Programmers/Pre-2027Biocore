@@ -7,21 +7,20 @@ package first.robot;
 import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.command3.Scheduler;
-import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.framework.OpModeRobot;
+import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.system.Notifier;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
 import first.robot.mechanisms.example.ExampleMechanism;
 import first.robot.mechanisms.swerve.SwerveMechanism;
+import first.robot.opmode.factory.TeleopBase;
+import first.robot.opmode.factory.TeleopUser;
+import first.robot.opmode.factory.TeleopUsers;
 
 public class Robot extends OpModeRobot {
-
-	// The robot's controllers are defined here...
-	public final CommandXboxController driver = new CommandXboxController(0);
-	public final CommandXboxController operator = new CommandXboxController(1);
 
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
@@ -29,7 +28,20 @@ public class Robot extends OpModeRobot {
 
 	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 
-	public Robot() {}
+	public Robot() {
+
+		for (TeleopUser user : TeleopUsers.ALL_USERS) {
+			addOpMode(
+				RobotMode.TELEOPERATED,
+				user.name(),
+				"Teleop",
+				"TeleopTunedFor " + user.name(),
+				() -> new TeleopBase(this, user)
+			);
+		}
+
+		publishOpModes();
+	}
 
 	/** This method is called once when the Driver Station connects */
 	@Override

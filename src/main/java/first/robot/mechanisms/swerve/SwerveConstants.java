@@ -10,5 +10,7 @@ public class SwerveConstants {
 
     public static final double DEADBAND = 0.05;
 
-    public static final double SPEED_SCALE = 0.5;
+    public static final double DEFAULT_TRANSLATION_SCALAR = 1.0;
+
+    public static final double DEFAULT_ROTATION_SCALAR = 10;
 }
