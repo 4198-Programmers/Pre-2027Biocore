@@ -176,20 +176,20 @@ public final class Motor {
     }
 
     /**
-     * @param rpm - the desired velocity of the motor in rotations per minute
-     * @return The motor now set to a velocity
+     * @param vel - the desired {@link AngularVelocity} of the motor
+     * @return The motor now set to an angular velocity
      */
-    public Motor setVelocityTo(double rpm) {
-        pid.setSetpoint(rpm, ControlType.kVelocity);
+    public Motor setVelocityTo(AngularVelocity vel) {
+        pid.setSetpoint(vel.in(RPM), ControlType.kVelocity);
         return this;
     }
 
     /**
-     * @param rotations - the desired position of the motor in rotations
+     * @param angle - the desired {@link Angle} of the motor
      * @return The motor now set to a position
      */
-    public Motor setPositionTo(double rotations) {
-        pid.setSetpoint(rotations, ControlType.kPosition);
+    public Motor setPositionTo(Angle angle) {
+        pid.setSetpoint(angle.in(Rotations), ControlType.kPosition);
         return this;
     }
 

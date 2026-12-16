@@ -7,6 +7,7 @@ package com.team4198.lib.mechanisms;
 
 import java.util.Objects;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
@@ -82,15 +83,15 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Runs the mechanism's motor(s) at a given rpm amount [0, max rpm].
+     * Runs the mechanism's motor(s) at a given {@link AngularVelocity}.
      * 
-     * @param rpm - rpm to run the motor at
+     * @param vel - {@link AngularVelocity}
      * 
-     * @return The command that runs the motor(s) at the given rpm
+     * @return The command that runs the motor(s) at the given {@link AngularVelocity}
      */
-    public Command setVelocityTo(double rpm) {
+    public Command setVelocityTo(AngularVelocity vel) {
         return run(coroutine -> {
-            leader.setVelocityTo(rpm);
+            leader.setVelocityTo(vel);
             coroutine.park();
         })
         .whenCanceled(leader::stop)
@@ -98,15 +99,47 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     }
 
     /**
-     * Runs the mechanism's motor(s) to a certain position measured in rotations.
+     * Runs the mechanism's motor(s) at an {@link AngularVelocity} that is re-read every loop.
      * 
-     * @param rotations - amount of rotations to rotate to
+     * @param vel - supplier of the {@link AngularVelocity}
      * 
-     * @return The command that runs the motor(s) to the given position
+     * @return The command that runs the motor(s) at the supplier {@link AngularVelocity}
      */
-    public Command setPositionTo(double rotations) {
+    public Command setVelocityTo(Supplier<AngularVelocity> vel) {
         return run(coroutine -> {
-            leader.setPositionTo(rotations);
+            leader.setVelocityTo(vel.get());
+            coroutine.park();
+        })
+        .whenCanceled(leader::stop)
+        .named(getName() + "/Run at RPM Command");
+    }
+
+    /**
+     * Runs the mechanism's motor(s) to a certain {@link Angle}.
+     * 
+     * @param angle - the {@link Angle} to rotate to
+     * 
+     * @return The command that runs the motor(s) to the given {@link Angle}
+     */
+    public Command setPositionTo(Angle angle) {
+        return run(coroutine -> {
+            leader.setPositionTo(angle);
+            coroutine.park();
+        })
+        .whenCanceled(leader::stop)
+        .named(getName() + "/To Position Command");
+    }
+
+    /**
+     * Runs the mechanism's motor(s) to a certain {@link Angle} that is re-read every loop.
+     * 
+     * @param angle - supplier of the {@link Angle} to rotate to
+     * 
+     * @return The command that runs the motor(s) to the supplied {@link Angle}
+     */
+    public Command setPositionTo(Supplier<Angle> angle) {
+        return run(coroutine -> {
+            leader.setPositionTo(angle.get());
             coroutine.park();
         })
         .whenCanceled(leader::stop)
