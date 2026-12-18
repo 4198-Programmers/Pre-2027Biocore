@@ -1,16 +1,26 @@
 package first.robot.opmode.teleop.factory;
 
-import java.util.List;
-
 public class TeleopUsers {
 
     private TeleopUsers() {}
 
-    public static final TeleopUser DEFAULT = TeleopUser.of("Default");
+    public static final TeleopUser DEFAULT = TeleopUser.of("Default")
+        .withDefaultBindings(
+            (robot, driver, operator) -> {
+                // No default bindings until we add mechanisms
+            }
+        );
 
-    public static final TeleopUser JOEY = TeleopUser.of("Joey")
+    public static final TeleopUser JOEY = DEFAULT.copyWithNewName("Joey")
         .withTranslationModifier(x -> x * Math.abs(x) * 0.85)
-        .withRotationModifier(x -> x * x * x);
+        .withRotationModifier(x -> x * x * x)
+        .addAdditionalBindings(
+            (robot, driver, operator) -> {
 
-    public static final List<TeleopUser> ALL_USERS = List.of(DEFAULT, JOEY);
+                // Configure Joey bindings here...
+                driver.a().whileTrue(robot.swerve.entrench());
+                driver.y().onTrue(robot.swerve.zeroGyro());
+
+            }
+        );
 }

@@ -40,11 +40,8 @@ public class TeleopBase extends PeriodicOpMode {
         .withDeadband(user.deadband())
         .withAllianceRelativeControl();
 
-        configureBindings();
+        user.bindings().configure(robot, driver, operator);
     }
-
-    /* Use this method to set controller bindings */
-    protected void configureBindings() {}
 
     /* Called periodically when the robot is disabled */
     @Override
