@@ -1,4 +1,4 @@
-package first.robot.opmode.factory;
+package first.robot.opmode.teleop.factory;
 
 import java.util.function.DoubleUnaryOperator;
 

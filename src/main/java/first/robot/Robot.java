@@ -16,9 +16,6 @@ import com.team4198.lib.mechanisms.PeriodicMechanism;
 
 import first.robot.mechanisms.example.ExampleMechanism;
 import first.robot.mechanisms.swerve.SwerveMechanism;
-import first.robot.opmode.factory.TeleopBase;
-import first.robot.opmode.factory.TeleopUser;
-import first.robot.opmode.factory.TeleopUsers;
 
 public class Robot extends OpModeRobot {
 
@@ -28,20 +25,7 @@ public class Robot extends OpModeRobot {
 
 	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 
-	public Robot() {
-
-		for (TeleopUser user : TeleopUsers.ALL_USERS) {
-			addOpMode(
-				RobotMode.TELEOPERATED,
-				user.name(),
-				"Teleop",
-				"TeleopTunedFor " + user.name(),
-				() -> new TeleopBase(this, user)
-			);
-		}
-
-		publishOpModes();
-	}
+	public Robot() {}
 
 	/** This method is called once when the Driver Station connects */
 	@Override

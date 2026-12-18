@@ -95,7 +95,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
             coroutine.park();
         })
         .whenCanceled(leader::stop)
-        .named(getName() + "/Run at RPM Command");
+        .named(getName() + "/Run at Angular Velocity Command");
     }
 
     /**
@@ -107,11 +107,13 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command setVelocityTo(Supplier<AngularVelocity> vel) {
         return run(coroutine -> {
-            leader.setVelocityTo(vel.get());
-            coroutine.park();
+            while (true) {
+                leader.setVelocityTo(vel.get());
+                coroutine.yield();
+            }
         })
         .whenCanceled(leader::stop)
-        .named(getName() + "/Run at RPM Command");
+        .named(getName() + "/Run at Supplied Angular Velocity Command");
     }
 
     /**
@@ -139,18 +141,24 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command setPositionTo(Supplier<Angle> angle) {
         return run(coroutine -> {
-            leader.setPositionTo(angle.get());
-            coroutine.park();
+            while (true) {
+                leader.setPositionTo(angle.get());
+                coroutine.yield();
+            }
         })
         .whenCanceled(leader::stop)
-        .named(getName() + "/To Position Command");
+        .named(getName() + "/To Supplied Position Command");
     }
 
     /**
      * @return The command that stops the motor(s)
      */
     public Command stop() {
-        return setPctTo(0);
+        return run(
+            coroutine -> {
+                leader.stop();
+            }
+        ).named("Stop Command");
     }
 
     /**

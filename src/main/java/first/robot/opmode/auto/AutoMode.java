@@ -1,6 +1,6 @@
-package first.robot.opmode;
+package first.robot.opmode.auto;
 
-import static org.wpilib.units.Units.*;
+import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.command3.Scheduler;
 import org.wpilib.opmode.Autonomous;

@@ -12,5 +12,5 @@ public class SwerveConstants {
 
     public static final double DEFAULT_TRANSLATION_SCALAR = 1.0;
 
-    public static final double DEFAULT_ROTATION_SCALAR = 10;
+    public static final double DEFAULT_ROTATION_SCALAR = 1.0;
 }

@@ -1,4 +1,4 @@
-package first.robot.opmode.factory;
+package first.robot.opmode.teleop.factory;
 
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandXboxController;
@@ -43,6 +43,7 @@ public class TeleopBase extends PeriodicOpMode {
         configureBindings();
     }
 
+    /* Use this method to set controller bindings */
     protected void configureBindings() {}
 
     /* Called periodically when the robot is disabled */
@@ -52,7 +53,9 @@ public class TeleopBase extends PeriodicOpMode {
     /* Called once when the robot is enabled */
     @Override
     public void start() {
-        Scheduler.getDefault().schedule(robot.swerve.driveCommand(stream));
+        robot.swerve.setDefaultCommand(
+            robot.swerve.driveCommand(stream)
+        );
     }
 
     /* Called periodically when enabled */
