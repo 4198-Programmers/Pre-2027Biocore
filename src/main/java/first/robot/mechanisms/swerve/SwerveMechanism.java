@@ -5,6 +5,7 @@ import static org.wpilib.units.Units.Milliseconds;
 import java.io.File;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -51,9 +52,20 @@ public class SwerveMechanism extends PeriodicMechanism {
     }
 
     @Override
-    public void periodic() {
+    protected void inputPeriodic() {}
+
+    @Override
+    protected void loggingPeriodic() {
+
         drive.updateTelemetry();
+
+        Logger.recordOutput("Swerve/Pose", getPose());
+        
+        Logger.recordOutput("Swerve/Heading", getHeading());
     }
+
+    @Override
+    public void outputPeriodic() {}
 
     public void simIterate() {
         drive.simIterate();

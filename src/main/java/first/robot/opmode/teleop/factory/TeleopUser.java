@@ -27,6 +27,11 @@ public record TeleopUser(
         }
     }
 
+    /**
+     * @param name - the name of the user
+     * 
+     * @return A new teleoperated user
+     */
     public static TeleopUser of(String name) {
         return new TeleopUser(
             name,

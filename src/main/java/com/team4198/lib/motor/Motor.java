@@ -6,9 +6,11 @@
 package com.team4198.lib.motor;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Celsius;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.Value;
+import static org.wpilib.units.Units.Volts;
 
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
@@ -16,6 +18,8 @@ import org.wpilib.units.Measure;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
@@ -194,13 +198,13 @@ public final class Motor {
     }
 
     /**
-     * Resets the encoder to a given position.
+     * Resets the encoder to a given {@link Angle}.
      * 
-     * @param rotations - the amount of rotations to reset the encoder to
+     * @param angle - the {@link Angle} to reset the encoder to
      */
-    public void resetPositionTo(double rotations) {
-        encoder.setPosition(rotations);
-    }
+    public void resetPositionTo(Angle angle) {
+        encoder.setPosition(angle.in(Rotations));
+    } 
 
     /**
      * @return The motor now set to a speed of zero
@@ -225,24 +229,24 @@ public final class Motor {
     }
 
     /**
-     * @return The motor's output current in Amps
+     * @return The motor's output current in a {@link Current} unit
      */
     public Current getCurrent() {
         return Amps.of(controller.getOutputCurrent().get());
     }
 
     /**
-     * @return The motor controller's bus voltage in Volts
+     * @return The motor controller's bus voltage in a {@link Voltage} unit
      */
-    public double getBusVoltage() {
-        return controller.getBusVoltage().get();
+    public Voltage getBusVoltage() {
+        return Volts.of(controller.getBusVoltage().get());
     }
 
     /**
-     * @return The motor temperature in degrees Celsius
+     * @return The motor temperature in a {@link Temperature} unit
      */
-    public double getTemp() {
-        return controller.getMotorTemperature().get();
+    public Temperature getTemp() {
+        return Celsius.of(controller.getMotorTemperature().get());
     }
 
     /**

@@ -6,10 +6,12 @@ package first.robot;
 
 import static org.wpilib.units.Units.Seconds;
 
+import org.littletonrobotics.junction.LoggedOpModeRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.DriverStationDisplay;
-import org.wpilib.framework.OpModeRobot;
-import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.system.Notifier;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
@@ -17,7 +19,7 @@ import com.team4198.lib.mechanisms.PeriodicMechanism;
 import first.robot.mechanisms.example.ExampleMechanism;
 import first.robot.mechanisms.swerve.SwerveMechanism;
 
-public class Robot extends OpModeRobot {
+public class Robot extends LoggedOpModeRobot {
 
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
@@ -25,7 +27,14 @@ public class Robot extends OpModeRobot {
 
 	private final Notifier simulationNotifier = new Notifier(swerve::simIterate);
 
-	public Robot() {}
+	public Robot() {
+
+		// Advantage Kit stuff
+		Logger.recordMetadata("Robot", "AlphaBot");
+		Logger.addDataReceiver(new WPILOGWriter());
+		Logger.addDataReceiver(new NT4Publisher());
+		Logger.start();
+	}
 
 	/** This method is called once when the Driver Station connects */
 	@Override
@@ -44,9 +53,13 @@ public class Robot extends OpModeRobot {
 	@Override
 	public void robotPeriodic() {
 
-		PeriodicMechanism.runPeriodics();
+		PeriodicMechanism.runInputs();
 
 		Scheduler.getDefault().run();
+
+		PeriodicMechanism.runLogging();
+
+		PeriodicMechanism.runOutputs();
 	}
 
 	@Override

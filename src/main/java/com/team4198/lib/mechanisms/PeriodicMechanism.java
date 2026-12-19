@@ -27,13 +27,44 @@ public abstract class PeriodicMechanism implements Mechanism {
     }
 
     /**
-     * Method that is called periodically (~20ms)
+     * Reads hardware (or replay log) every ~20ms
      */
-    public abstract void periodic();
+    protected abstract void inputPeriodic();
 
-    public static void runPeriodics() {
-        for (PeriodicMechanism mechanism : mechanisms) {
-            mechanism.periodic();
+    /**
+     * Records robot data every ~20ms
+     */
+    protected abstract void loggingPeriodic();
+
+    /**
+     * Pushes setpoints to hardware every ~20ms
+     */
+    protected abstract void outputPeriodic();
+
+    /**
+     * Runs the {@code inputPeriodic()} method of all mechanisms
+     */
+    public static void runInputs() {
+        for (var mechanism : mechanisms) {
+            mechanism.inputPeriodic();
+        }
+    }
+
+    /**
+     * Runs the {@code loggingPeriodic()} method of all mechanisms
+     */
+    public static void runLogging() {
+        for (var mechanism : mechanisms) {
+            mechanism.loggingPeriodic();
+        }
+    }
+
+    /**
+     * Runs the {@code outputPeriodic()} method of all mechanisms
+     */
+    public static void runOutputs() {
+        for (var mechanism : mechanisms) {
+            mechanism.outputPeriodic();
         }
     }
 }
