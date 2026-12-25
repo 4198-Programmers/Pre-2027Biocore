@@ -40,15 +40,16 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * A thin wrapper around REV brushless motors and their controllers, built to make
  * writing and teaching FRC code easier for the 4198 RoboCats.
  *
- * <p>Motors are created through a staged builder: choose a factory method ({@link #neo2}, 
- * {@link #neo550}, or {@link #neoVortex}), chain any settings you need on the returned 
- * {@link Unconfigured} object, and finish with {@link Unconfigured#configure()} to get a usable 
- * {@code Motor}.
+ * <p>Motors are created through a staged builder: choose a factory method ({@link neo}, 
+ * {@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you need on the 
+ * returned {@link Unconfigured} object, and finish with {@link Unconfigured#configure()} to get a 
+ * usable {@code Motor}.
  *
  * <p>Only brushless motors are supported, and each must be paired with the controller below. The 
  * factory methods create the correct controller for you.
  *
  * <ul>
+ *   <li>NEO uses a SparkMax</li>
  *   <li>NEO 2.0 uses a SparkMax</li>
  *   <li>NEO 550 uses a SparkMax</li>
  *   <li>NEO Vortex uses a SparkFlex</li>
@@ -56,11 +57,15 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  */
 public final class Motor {
 
+    private static final Current NEO_DEFAULT_CURRENT_LIMIT = Amps.of(50);
+
     private static final Current NEO_2_DEFAULT_CURRENT_LIMIT = Amps.of(40);
 
     private static final Current NEO_550_DEFAULT_CURRENT_LIMIT = Amps.of(20);
 
     private static final Current NEO_VORTEX_DEFAULT_CURRENT_LIMIT = Amps.of(60);
+
+    private static final AngularVelocity NEO_FREE_RPM = RPM.of(5676);
 
     private static final AngularVelocity NEO_2_FREE_RPM = RPM.of(5676);
 
@@ -112,6 +117,19 @@ public final class Motor {
 
         this.freeSpinRPM = builder.freeSpinRPM;
 
+    }
+
+    public static Unconfigured neo(CANPort canPort, int controllerID) {
+
+        var spark = new SparkMax(canPort, controllerID, MotorType.kBrushless);
+
+        return new Unconfigured(
+            spark, 
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_DEFAULT_CURRENT_LIMIT.in(Amps)), 
+            spark.getEncoder(), 
+            NEO_FREE_RPM
+        );
     }
 
     /**
@@ -552,6 +570,39 @@ public final class Motor {
         }
 
         /**
+         * Makes this motor follow another motor's output.
+         * <p>
+         * The leader must already be configured, which the type system enforces, since a 
+         * {@link Motor} only exists after {@code configure()}. Both motors must be on the same CAN 
+         * bus. This motor keeps its own current limit and other settings; only its output tracks 
+         * the leader.
+         * <p>
+         * Do not also call {@link #inverted(boolean)} on a follower.
+         *
+         * @param leader   - the already-configured motor to follow
+         * @return This builder, for chaining
+         * @throws IllegalArgumentException if the motors are on different CAN buses or share the 
+         *                                  same ID
+         */
+        public Unconfigured follow(Motor leader) {
+            if (!controller.getCanPort().equals(leader.canPort)) {
+                throw new IllegalArgumentException(
+                    "Follower and leader are on different CAN buses"
+                );
+            }
+
+            if (controller.getDeviceId() == leader.controllerID) {
+                throw new IllegalArgumentException(
+                    "Follower and leader share ID " + leader.controllerID
+                );
+            }
+
+            config.follow(leader.controllerID);
+
+            return this;
+        }
+
+        /**
          * Configures the {@link Unconfigured} motor stage and returns a configured 
          * {@link Motor} object. Do note that this step must be done last in the configuration 
          * process.
@@ -562,7 +613,7 @@ public final class Motor {
             var error = controller.configure(
                 config, 
                 ResetMode.kResetSafeParameters, 
-                PersistMode.kPersistParameters
+                PersistMode.kNoPersistParameters
             );
 
             if (error != REVLibError.kOk) {

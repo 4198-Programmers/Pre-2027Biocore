@@ -7,7 +7,6 @@ import java.util.List;
 import com.team4198.lib.motor.Motor;
 
 public class SimpleMotorMechanismConfig {
-    public record FollowerConfig(Motor motor, boolean inverted) {}
 
     private String name;
 
@@ -28,22 +27,39 @@ public class SimpleMotorMechanismConfig {
 
     /**
      * @param motor - the leader motor of the config
+     * 
+     * @throws IllegalStateException if there are followers before you set the leader motor
      */
     public void setLeader(Motor motor) {
+        if (!followers.isEmpty()) {
+            throw new IllegalStateException(
+                "Set the leader before followers!"
+            );
+        }
         leader = motor;
     }
 
     /**
      * @param follower - a follower motor to add to follow the leader
      */
-    public void addFollower(Motor follower) {
+    public void addFollower(Motor.Unconfigured follower, boolean inverted) {
         if (leader == null) {
             throw new IllegalArgumentException(
                 "Must have a leader motor before you add a follower motor"
             );
         }
 
-        followers.add(follower);
+        followers.add(follower.follow(leader, inverted).configure());
+    }
+
+    public void addFollower(Motor.Unconfigured follower) {
+        if (leader == null) {
+            throw new IllegalArgumentException(
+                "Must have a leader motor before you add a follower motor"
+            );
+        }
+
+        followers.add(follower.follow(leader).configure());
     }
 
     /**

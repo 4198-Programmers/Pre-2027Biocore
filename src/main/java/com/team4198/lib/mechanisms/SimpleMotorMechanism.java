@@ -30,7 +30,7 @@ import com.team4198.lib.motor.MotorIO;
 import com.team4198.lib.motor.MotorIOInputsAutoLogged;
 import com.team4198.lib.motor.MotorIOSpark;
 
-public class SimpleMotorMechanism extends PeriodicMechanism {
+public abstract class SimpleMotorMechanism extends PeriodicMechanism {
 
     private enum ControlMode {
         STOP,
@@ -57,7 +57,7 @@ public class SimpleMotorMechanism extends PeriodicMechanism {
 
     public SimpleMotorMechanism(SimpleMotorMechanismConfig config) {
 
-        super(Objects.requireNonNull(config, config.getName() + "/config is null").getName());
+        super(Objects.requireNonNull(config, "config is null").getName());
 
         this.config = config;
 
@@ -94,24 +94,23 @@ public class SimpleMotorMechanism extends PeriodicMechanism {
 
         for (int i = 0; i < motors.size(); i++) {
 
-            String classAndMotorName = getName() + "/" + getMotorName(i);
-
             Logger.recordOutput(
-                classAndMotorName + "/position", getPosition(i)
+                getMotorName(i) + "/control mode", mode
             );
 
             Logger.recordOutput(
-                classAndMotorName + "/velocity", getVelocity(i)
+                getMotorName(i) + "/leader setpoint", getSetpoint().baseUnitMagnitude()
             );
 
             Logger.recordOutput(
-                classAndMotorName + "/current", getCurrent(i)
+                getMotorName(i) + "/leader error", getError().baseUnitMagnitude()
             );
         }
     }
 
     @Override
     protected void outputPeriodic() {
+
         MotorIO leaderIO = motorIOs.get(0);
 
         switch (mode) {
