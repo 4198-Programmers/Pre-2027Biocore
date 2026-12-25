@@ -1,8 +1,3 @@
-// Copyright (c) 2026 FRC Team 4198 - RoboCats
-//
-// Use of this source code is governed by the MIT license that can be
-// found in the LICENSE file at the root directory of this project.
-
 package com.team4198.lib.mechanisms;
 
 import java.util.ArrayList;
@@ -11,8 +6,7 @@ import java.util.List;
 
 import com.team4198.lib.motor.Motor;
 
-public class SimpleMotorMechanismConstants {
-
+public class SimpleMotorMechanismConfig {
     public record FollowerConfig(Motor motor, boolean inverted) {}
 
     private String name;
@@ -21,7 +15,7 @@ public class SimpleMotorMechanismConstants {
 
     private List<Motor> followers = new ArrayList<>();
 
-    public SimpleMotorMechanismConstants(String name) {
+    public SimpleMotorMechanismConfig(String name) {
         this.name = name;
     }
 
@@ -75,5 +69,21 @@ public class SimpleMotorMechanismConstants {
      */
     public List<Motor> getFollowers() {
         return Collections.unmodifiableList(followers);
+    }
+
+    /**
+     * @return All motors in this mechanism
+     */
+    public List<Motor> getAllMotors() {
+        
+        List<Motor> all = new ArrayList<>();
+
+        if (leader != null) {
+            all.add(leader);
+        }
+
+        all.addAll(followers);
+
+        return Collections.unmodifiableList(all);
     }
 }

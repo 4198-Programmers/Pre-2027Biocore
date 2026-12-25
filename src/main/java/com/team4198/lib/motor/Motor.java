@@ -40,13 +40,13 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * A thin wrapper around REV brushless motors and their controllers, built to make
  * writing and teaching FRC code easier for the 4198 RoboCats.
  *
- * <p>Motors are created through a staged builder: choose a factory method
- * ({@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you
- * need on the returned {@link Unconfigured} object, and finish with
- * {@link Unconfigured#configure()} to get a usable {@code Motor}.
+ * <p>Motors are created through a staged builder: choose a factory method ({@link #neo2}, 
+ * {@link #neo550}, or {@link #neoVortex}), chain any settings you need on the returned 
+ * {@link Unconfigured} object, and finish with {@link Unconfigured#configure()} to get a usable 
+ * {@code Motor}.
  *
- * <p>Only brushless motors are supported, and each must be paired with the
- * controller below. The factory methods create the correct controller for you.
+ * <p>Only brushless motors are supported, and each must be paired with the controller below. The 
+ * factory methods create the correct controller for you.
  *
  * <ul>
  *   <li>NEO 2.0 uses a SparkMax</li>
@@ -94,7 +94,7 @@ public final class Motor {
     private final AngularVelocity freeSpinRPM;
 
     /**
-     * The pid loop controller of the motor; used to control how the motor reaches its desired speed
+     * The pid loop controller of the motor; controls how the motor reaches its desired speed
      */
     private final SparkClosedLoopController pid;
 
@@ -126,7 +126,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit((int) NEO_2_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_2_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_2_FREE_RPM
         );
@@ -144,7 +145,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit((int) NEO_550_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_550_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_550_FREE_RPM
         );
@@ -162,7 +164,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkFlexConfig().smartCurrentLimit((int) NEO_VORTEX_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkFlexConfig()
+                .smartCurrentLimit((int) NEO_VORTEX_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_VORTEX_FREE_RPM
         );
@@ -310,9 +313,8 @@ public final class Motor {
     }
 
     /**
-     * @return The error of the pid loop (setpoint - measurement), as an
-     *         {@link Angle} in position mode or an {@link AngularVelocity} in
-     *         velocity mode
+     * @return The error of the pid loop (setpoint - measurement), as an {@link Angle} in position 
+     *         mode or an {@link AngularVelocity} in velocity mode
      */
     public Measure<?> getError() {
         
@@ -368,7 +370,12 @@ public final class Motor {
 
         private final AngularVelocity freeSpinRPM;
 
-        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder, AngularVelocity freeSpinRPM) {
+        private Unconfigured(
+            SparkBase controller, 
+            SparkBaseConfig config, 
+            RelativeEncoder encoder, 
+            AngularVelocity freeSpinRPM
+        ) {
 
             this.controller = controller;
 
@@ -428,9 +435,12 @@ public final class Motor {
 
         /**
          * Sets the feed forward values of the motor.
-         * @param s - the static feed forward value (volts)
-         * @param v - the velocity feed forward value (volts per rotation per second)
-         * @param a - the acceleration feed forward value (volts per rotation per second per second)
+         * @param s - the static feed forward value 
+         *            (volts)
+         * @param v - the velocity feed forward value 
+         *            (volts per rotation per second)
+         * @param a - the acceleration feed forward value 
+         *            (volts per rotation per second per second)
          * @return The motor now set to the specified feed forward values
          */
         public Unconfigured feedForward(double s, double v, double a) {
@@ -509,10 +519,10 @@ public final class Motor {
         /**
          * Makes this motor follow another motor's output.
          * <p>
-         * The leader must already be configured, which the type system enforces,
-         * since a {@link Motor} only exists after {@code configure()}. Both motors
-         * must be on the same CAN bus. This motor keeps its own current limit and
-         * other settings; only its output tracks the leader.
+         * The leader must already be configured, which the type system enforces, since a 
+         * {@link Motor} only exists after {@code configure()}. Both motors must be on the same CAN 
+         * bus. This motor keeps its own current limit and other settings; only its output tracks 
+         * the leader.
          * <p>
          * Do not also call {@link #inverted(boolean)} on a follower. Use the
          * {@code inverted} parameter here to set its direction relative to the leader.
@@ -520,16 +530,20 @@ public final class Motor {
          * @param leader   - the already-configured motor to follow
          * @param inverted - true if this motor should spin opposite to the leader
          * @return This builder, for chaining
-         * @throws IllegalArgumentException if the motors are on different CAN buses
-         *                                  or share the same ID
+         * @throws IllegalArgumentException if the motors are on different CAN buses or share the 
+         *                                  same ID
          */
         public Unconfigured follow(Motor leader, boolean inverted) {
             if (!controller.getCanPort().equals(leader.canPort)) {
-                throw new IllegalArgumentException("Follower and leader are on different CAN buses");
+                throw new IllegalArgumentException(
+                    "Follower and leader are on different CAN buses"
+                );
             }
 
             if (controller.getDeviceId() == leader.controllerID) {
-                throw new IllegalArgumentException("Follower and leader share ID " + leader.controllerID);
+                throw new IllegalArgumentException(
+                    "Follower and leader share ID " + leader.controllerID
+                );
             }
 
             config.follow(leader.controllerID, inverted);

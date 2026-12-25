@@ -2,7 +2,7 @@ package first.robot.mechanisms.example;
 
 import org.wpilib.hardware.bus.CANPort;
 
-import com.team4198.lib.mechanisms.SimpleMotorMechanismConstants;
+import com.team4198.lib.mechanisms.SimpleMotorMechanismConfig;
 import com.team4198.lib.motor.Motor;
 
 public class ExampleConstants {
@@ -13,7 +13,7 @@ public class ExampleConstants {
 
     public static final double MOTOR_SPEED = 0.5;
 
-    public static final SimpleMotorMechanismConstants CONFIG = new SimpleMotorMechanismConstants("Example Mechanism");
+    public static final SimpleMotorMechanismConfig CONFIG = new SimpleMotorMechanismConfig("Example Mechanism");
 
     static {
         CONFIG.setLeader(
