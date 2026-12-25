@@ -40,7 +40,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * A thin wrapper around REV brushless motors and their controllers, built to make
  * writing and teaching FRC code easier for the 4198 RoboCats.
  *
- * <p>Motors are created through a staged builder: choose a factory method ({@link neo}, 
+ * <p>Motors are created through a staged builder: choose a factory method ({@link #neo}, 
  * {@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you need on the 
  * returned {@link Unconfigured} object, and finish with {@link Unconfigured#configure()} to get a 
  * usable {@code Motor}.

@@ -92,20 +92,18 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     @Override
     protected void loggingPeriodic() {
 
-        for (int i = 0; i < motors.size(); i++) {
+        Logger.recordOutput(
+            getMotorName(0) + "/control mode", mode
+        );
 
-            Logger.recordOutput(
-                getMotorName(i) + "/control mode", mode
-            );
+        Logger.recordOutput(
+            getMotorName(0) + "/leader setpoint", getSetpoint().baseUnitMagnitude()
+        );
 
-            Logger.recordOutput(
-                getMotorName(i) + "/leader setpoint", getSetpoint().baseUnitMagnitude()
-            );
-
-            Logger.recordOutput(
-                getMotorName(i) + "/leader error", getError().baseUnitMagnitude()
-            );
-        }
+        Logger.recordOutput(
+            getMotorName(0) + "/leader error", getError().baseUnitMagnitude()
+        );
+        
     }
 
     @Override
