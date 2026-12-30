@@ -9,7 +9,6 @@ import static org.wpilib.units.Units.Seconds;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.DriverStationDisplay;
 import org.wpilib.framework.OpModeRobot;
-import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.system.Notifier;
 
 import com.team4198.lib.mechanisms.PeriodicMechanism;
