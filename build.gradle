@@ -10,6 +10,8 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+project.compileJava.dependsOn(createVersionFile)
+
 gversion {
   srcDir       = "src/main/java/"
   classPackage = "first.robot"
@@ -19,7 +21,36 @@ gversion {
   indent       = "  "
 }
 
-project.compileJava.dependsOn(createVersionFile)
+// Create commit with working changes on event branches
+tasks.register("eventDeploy") {
+    doLast {
+        if (project.gradle.startParameter.taskNames.any({ it.toLowerCase().contains("deploy") })) {
+            def branchPrefix = "event"
+            def branch = providers.exec {
+                workingDir(projectDir)
+                commandLine 'git', 'branch', '--show-current'
+                ignoreExitValue = true
+            }.standardOutput.asText.get().trim()
+            def commitMessage = "Update at '${new Date().toString()}'"
+
+            if (branch.startsWith(branchPrefix)) {
+                providers.exec {
+                    workingDir(projectDir)
+                    commandLine 'git', 'add', '-A'
+                }.result.get()
+                providers.exec {
+                    workingDir(projectDir)
+                    commandLine 'git', 'commit', '-m', commitMessage
+                    ignoreExitValue = true
+                }.result.get()
+
+                println "Committed to '$branch' with message '$commitMessage'"
+            }
+        }
+    }
+}
+
+createVersionFile.dependsOn(eventDeploy)
 
 def ROBOT_MAIN_CLASS = "first.Main"
 
@@ -107,8 +138,8 @@ test {
 }
 
 // Simulation configuration (e.g. environment variables).
-wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation()
+wpi.sim.addGui().defaultEnabled = false
+wpi.sim.addDriverstation().defaultEnabled = false
 
 application.mainClass = ROBOT_MAIN_CLASS
 

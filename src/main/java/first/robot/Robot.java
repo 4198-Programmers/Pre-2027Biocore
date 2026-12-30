@@ -24,11 +24,15 @@ public class Robot extends LoggedOpModeRobot {
 
 	public Robot() {
 
-		Logger.recordMetadata("ProjectName", "MyProject"); // Set a metadata value
+		// This records the git hash (custom key for each commit) of the code every deploy
+		Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
+
+		Logger.recordMetadata("ProjectName", "Pre-2027Biocore"); // Set a metadata value
+
+		Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
 
 		if (isReal()) {
 			Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
-			Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
 			Logger.setVendorLogDirectory("/home/systemcore/logs/"); // Capture vendor logs
 		} else {
 			setUseTiming(false); // Run as fast as possible
@@ -64,7 +68,7 @@ public class Robot extends LoggedOpModeRobot {
 		PeriodicMechanism.runLogging();
 
 		PeriodicMechanism.runOutputs();
-		
+
 	}
 
 	@Override
