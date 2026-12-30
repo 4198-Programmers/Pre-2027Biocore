@@ -7,7 +7,7 @@ public class TeleopUsers {
     public static final TeleopUser DEFAULT = TeleopUser.of("Default")
         .withDefaultBindings(
             (robot, driver, operator) -> {
-                // No default bindings until we add mechanisms
+                // Configure default bindings here...
             }
         );
 
@@ -16,11 +16,7 @@ public class TeleopUsers {
         .withRotationModifier(x -> x * x * x)
         .addAdditionalBindings(
             (robot, driver, operator) -> {
-
                 // Configure Joey bindings here...
-                driver.a().whileTrue(robot.swerve.entrench());
-                driver.y().onTrue(robot.swerve.zeroGyro());
-
             }
         );
 }

@@ -5,7 +5,6 @@ import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.opmode.PeriodicOpMode;
 
 import first.robot.Robot;
-import yams.commands3.swerve.SwerveInputStream;
 
 public class TeleopBase extends PeriodicOpMode {
 
@@ -17,8 +16,6 @@ public class TeleopBase extends PeriodicOpMode {
 
     protected final CommandXboxController operator;
 
-    protected final SwerveInputStream stream;
-
     public TeleopBase(Robot robot, TeleopUser user) {
         
         this.robot = robot;
@@ -28,19 +25,6 @@ public class TeleopBase extends PeriodicOpMode {
         this.driver = new CommandXboxController(0);
 
         this.operator = new CommandXboxController(1);
-
-        stream = SwerveInputStream.of(
-            robot.swerve.getDrive(),
-            () -> user.translationModifier().applyAsDouble(-driver.getLeftY()),
-            () -> user.translationModifier().applyAsDouble(-driver.getLeftX())
-        )
-        .withControllerRotationAxis(
-            () -> user.rotationModifier().applyAsDouble(-driver.getRightX())
-        )
-        .withDeadband(user.deadband())
-        .withAllianceRelativeControl();
-
-        user.bindings().configure(robot, driver, operator);
     }
 
     /* Called periodically when the robot is disabled */
@@ -49,11 +33,7 @@ public class TeleopBase extends PeriodicOpMode {
 
     /* Called once when the robot is enabled */
     @Override
-    public void start() {
-        robot.swerve.setDefaultCommand(
-            robot.swerve.driveCommand(stream)
-        );
-    }
+    public void start() {}
 
     /* Called periodically when enabled */
     @Override
