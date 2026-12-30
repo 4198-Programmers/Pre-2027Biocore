@@ -5,47 +5,154 @@
 
 package com.team4198.lib.mechanisms;
 
+import static org.wpilib.units.Units.RPM;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Value;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.Measure;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 import com.team4198.lib.motor.Motor;
+import com.team4198.lib.motor.MotorIO;
+import com.team4198.lib.motor.MotorIOInputsAutoLogged;
+import com.team4198.lib.motor.MotorIOSpark;
 
 public abstract class SimpleMotorMechanism extends PeriodicMechanism {
-    
-    protected final SimpleMotorMechanismConstants constants;
 
-    protected final Motor leader;
-
-    public SimpleMotorMechanism(SimpleMotorMechanismConstants constants) {
-
-        super(Objects.requireNonNull(constants, "constants").getName());
-
-        this.constants = constants;
-
-        this.leader = Objects.requireNonNull(
-            constants.getLeader(),
-            constants.getName() + " has no leader motor"
-        );
+    private enum ControlMode {
+        STOP,
+        PERCENT,
+        VELOCITY,
+        POSITION
     }
 
-    /**
-     * Logs position, velocity and current of the leader motor.
-     */
-    @Override
-    public void periodic() {
-        Telemetry.log(getName() + "/position", getPosition());
-        Telemetry.log(getName() + "/velocity", getVelocity());
-        Telemetry.log(getName() + "/current", getCurrent());
+    protected final SimpleMotorMechanismConfig config;
 
+    protected final List<Motor> motors;
+
+    private final List<MotorIO> motorIOs = new ArrayList<>();
+
+    private final List<MotorIOInputsAutoLogged> motorInputs = new ArrayList<>();
+
+    private ControlMode mode = ControlMode.STOP;
+
+    private double targetPct = 0.0;
+
+    private AngularVelocity targetVelocity = RPM.zero();
+
+    private Angle targetPosition = Rotations.zero();
+
+    public SimpleMotorMechanism(SimpleMotorMechanismConfig config) {
+
+        super(Objects.requireNonNull(config, "config is null").getName());
+
+        this.config = config;
+
+        this.motors = config.getAllMotors();
+
+        for (Motor motor : motors) {
+
+            motorIOs.add(
+                Logger.hasReplaySource() 
+                    ? new MotorIO() {} 
+                    : new MotorIOSpark(motor)
+            );
+
+            motorInputs.add(
+                new MotorIOInputsAutoLogged()
+            );
+        }
+    }
+
+    private String getMotorName(int index) {
+        return getName() + "/" + (index == 0 ? "Leader" : "Follower #" + index);
+    }
+
+    @Override
+    protected void inputPeriodic() {
+        for (int i = 0; i < motorIOs.size(); i++) {
+            motorIOs.get(i).updateInputs(motorInputs.get(i));
+            Logger.processInputs(getMotorName(i), motorInputs.get(i));
+        }
+    }
+
+    @Override
+    protected void loggingPeriodic() {
+
+        Logger.recordOutput(
+            getMotorName(0) + "/control mode", mode
+        );
+
+        Logger.recordOutput(
+            getMotorName(0) + "/leader setpoint", getSetpoint().baseUnitMagnitude()
+        );
+
+        Logger.recordOutput(
+            getMotorName(0) + "/leader error", getError().baseUnitMagnitude()
+        );
+        
+    }
+
+    @Override
+    protected void outputPeriodic() {
+
+        MotorIO leaderIO = motorIOs.get(0);
+
+        switch (mode) {
+
+            case STOP -> leaderIO.stop();
+
+            case PERCENT -> leaderIO.setPctTo(targetPct);
+
+            case VELOCITY -> leaderIO.setVelocityTo(targetVelocity);
+
+            case POSITION -> leaderIO.setPositionTo(targetPosition);
+        }
+    }
+
+    private void setPctTarget(double pct) {
+
+        mode = ControlMode.PERCENT;
+
+        targetPct = pct;
+    }
+
+    private void setVelocityTarget(AngularVelocity vel) {
+
+        mode = ControlMode.VELOCITY;
+
+        targetVelocity = vel;
+    }
+
+    private void setPositionTarget(Angle angle) {
+
+        mode = ControlMode.POSITION;
+
+        targetPosition = angle;
+    }
+
+    private void halt() {
+
+        mode = ControlMode.STOP;
+
+        targetPct = 0.0;
+
+        targetVelocity = RPM.zero();
+
+        targetPosition = Rotations.zero();
     }
 
     /**
@@ -57,10 +164,10 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command setPctTo(double pct) {
         return run(coroutine -> {
-            leader.setPctTo(pct);
+            setPctTarget(pct);
             coroutine.park();
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/Run at Percent Command");
     }
 
@@ -74,11 +181,11 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     public Command setPctTo(DoubleSupplier pct) {
         return run(coroutine -> {
             while (true) {
-                leader.setPctTo(pct.getAsDouble());
+                setPctTarget(pct.getAsDouble());
                 coroutine.yield();
             }
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/Run at Supplied Percent Command");
     }
 
@@ -91,10 +198,10 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command setVelocityTo(AngularVelocity vel) {
         return run(coroutine -> {
-            leader.setVelocityTo(vel);
+            setVelocityTarget(vel);
             coroutine.park();
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/Run at Angular Velocity Command");
     }
 
@@ -108,11 +215,11 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     public Command setVelocityTo(Supplier<AngularVelocity> vel) {
         return run(coroutine -> {
             while (true) {
-                leader.setVelocityTo(vel.get());
+                setVelocityTarget(vel.get());
                 coroutine.yield();
             }
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/Run at Supplied Angular Velocity Command");
     }
 
@@ -125,10 +232,10 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command setPositionTo(Angle angle) {
         return run(coroutine -> {
-            leader.setPositionTo(angle);
+            setPositionTarget(angle);
             coroutine.park();
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/To Position Command");
     }
 
@@ -142,11 +249,11 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
     public Command setPositionTo(Supplier<Angle> angle) {
         return run(coroutine -> {
             while (true) {
-                leader.setPositionTo(angle.get());
+                setPositionTarget(angle.get());
                 coroutine.yield();
             }
         })
-        .whenCanceled(leader::stop)
+        .whenCanceled(this::halt)
         .named(getName() + "/To Supplied Position Command");
     }
 
@@ -155,9 +262,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      */
     public Command stop() {
         return run(
-            coroutine -> {
-                leader.stop();
-            }
+            coroutine -> halt()
         ).named("Stop Command");
     }
 
@@ -165,36 +270,152 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * @return The command that resets the encoder position to zero
      */
     public Command zero() {
-        return run(coroutine -> leader.resetPositionTo(0))
+        return run(coroutine -> motorIOs.get(0).resetPositionTo(Rotations.zero()))
             .named(getName() + "/Zero Command");
     }
 
     /**
-     * @return The encoder position in rotations
+     * @param index - the motor's index
+     * 
+     * @return The motor's position
+     */
+    public Angle getPosition(int index) {
+        return motorInputs.get(index).position;
+    }
+
+    /**
+     * @return The leader motor's position
      */
     public Angle getPosition() {
-        return leader.getPosition();
+        return getPosition(0);
     }
 
     /**
-     * @return The encoder velocity in rotations per minute
+     * @param index - the motor's index
+     * 
+     * @return The motor's velocity
+     */
+    public AngularVelocity getVelocity(int index) {
+        return motorInputs.get(index).velocity;
+    }
+
+    /**
+     * @return The leader motor's velocity
      */
     public AngularVelocity getVelocity() {
-        return leader.getVelocity();
+        return getVelocity(0);
     }
 
     /**
-     * @return The setpoint of the motor's pid
+     * @param index - the motor's index
+     * 
+     * @return The motor's current
+     */
+    public Current getCurrent(int index) {
+        return motorInputs.get(index).current;
+    }
+
+    /**
+     * @return The leader motor's current
+     */
+    public Current getCurrent() {
+        return getCurrent(0);
+    }
+
+    /**
+     * @param index - the motor's index
+     * 
+     * @return The motor's bus voltage
+     */
+    public Voltage getBusVoltage(int index) {
+        return motorInputs.get(index).busVolts;
+    }
+
+    /**
+     * @return The leader motor's bus voltage
+     */
+    public Voltage getBusVoltage() {
+        return getBusVoltage(0);
+    }
+
+    /**
+     * @param index - the motor's index
+     * 
+     * @return The motor's temperature
+     */
+    public Temperature getTemp(int index) {
+        return motorInputs.get(index).temp;
+    }
+
+    /**
+     * @return The leader motor's temperature
+     */
+    public Temperature getTemp() {
+        return getTemp(0);
+    }
+
+    /**
+     * @param index - the motor's index
+     * 
+     * @return The motor's CANPort
+     */
+    public CANPort getCanPort(int index) {
+        return motors.get(index).getCanPort();
+    }
+
+    /**
+     * @return The leader motor's CANPort
+     */
+    public CANPort getCanPort() {
+        return getCanPort(0);
+    }
+
+    /**
+     * @param index - the motor's index
+     * 
+     * @return The motor's id
+     */
+    public int getID(int index) {
+        return motors.get(index).getID();
+    }
+
+    /**
+     * @return The leader motor's id
+     */
+    public int getID() {
+        return getID(0);
+    }
+
+    /**
+     * @return The commanded setpoint as an {@link Angle} in position mode or an 
+     *         {@link AngularVelocity} in velocity mode; NaN in any other mode
      */
     public Measure<?> getSetpoint() {
-        return leader.getSetpoint();
+
+        return switch (mode) {
+            
+            case VELOCITY -> targetVelocity;
+
+            case POSITION -> targetPosition;
+
+            default -> Value.of(Double.NaN);
+        };
     }
 
     /**
-     * @return The error of the pid loop (setpoint - measurement)
+     * @return The error of the pid loop (setpoint - measurement); NaN when not in position or 
+     *         velocity mode
      */
     public Measure<?> getError() {
-        return leader.getError();
+
+        return switch (mode) {
+
+            case VELOCITY -> targetVelocity.minus(getVelocity());
+
+            case POSITION -> targetPosition.minus(getPosition());
+
+            default -> Value.of(Double.NaN);
+        };
     }
 
     /**
@@ -204,7 +425,7 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * @return True when the position is within +/- the tolerance of the target
      */
     public boolean isNear(Angle target, Angle tolerance) {
-        return leader.isNear(target, tolerance);
+        return getPosition().isNear(target, tolerance);
     }
 
     /**
@@ -214,27 +435,10 @@ public abstract class SimpleMotorMechanism extends PeriodicMechanism {
      * @return True when the velocity is within +/- the tolerance of the target
      */
     public boolean isNear(AngularVelocity target, AngularVelocity tolerance) {
-        return leader.isNear(target, tolerance);
+        return getVelocity().isNear(target, tolerance);
     }
 
-    /**
-     * @return The motor's output current in Amps
-     */
-    public Current getCurrent() {
-        return leader.getCurrent();
-    }
 
-    /**
-     * @return The CANPort of the motor
-     */
-    public CANPort getCanPort() {
-        return leader.getCanPort();
-    }
 
-    /**
-     * @return The ID of the motor
-     */
-    public int getID() {
-        return leader.getID();
-    }
+
 }

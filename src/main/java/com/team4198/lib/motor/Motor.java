@@ -6,9 +6,11 @@
 package com.team4198.lib.motor;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Celsius;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.Value;
+import static org.wpilib.units.Units.Volts;
 
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.bus.CANPort;
@@ -16,6 +18,8 @@ import org.wpilib.units.Measure;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
@@ -36,15 +40,16 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  * A thin wrapper around REV brushless motors and their controllers, built to make
  * writing and teaching FRC code easier for the 4198 RoboCats.
  *
- * <p>Motors are created through a staged builder: choose a factory method
- * ({@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you
- * need on the returned {@link Unconfigured} object, and finish with
- * {@link Unconfigured#configure()} to get a usable {@code Motor}.
+ * <p>Motors are created through a staged builder: choose a factory method ({@link #neo}, 
+ * {@link #neo2}, {@link #neo550}, or {@link #neoVortex}), chain any settings you need on the 
+ * returned {@link Unconfigured} object, and finish with {@link Unconfigured#configure()} to get a 
+ * usable {@code Motor}.
  *
- * <p>Only brushless motors are supported, and each must be paired with the
- * controller below. The factory methods create the correct controller for you.
+ * <p>Only brushless motors are supported, and each must be paired with the controller below. The 
+ * factory methods create the correct controller for you.
  *
  * <ul>
+ *   <li>NEO uses a SparkMax</li>
  *   <li>NEO 2.0 uses a SparkMax</li>
  *   <li>NEO 550 uses a SparkMax</li>
  *   <li>NEO Vortex uses a SparkFlex</li>
@@ -52,11 +57,15 @@ import com.revrobotics.spark.config.SparkMaxConfig;
  */
 public final class Motor {
 
+    private static final Current NEO_DEFAULT_CURRENT_LIMIT = Amps.of(50);
+
     private static final Current NEO_2_DEFAULT_CURRENT_LIMIT = Amps.of(40);
 
     private static final Current NEO_550_DEFAULT_CURRENT_LIMIT = Amps.of(20);
 
     private static final Current NEO_VORTEX_DEFAULT_CURRENT_LIMIT = Amps.of(60);
+
+    private static final AngularVelocity NEO_FREE_RPM = RPM.of(5676);
 
     private static final AngularVelocity NEO_2_FREE_RPM = RPM.of(5676);
 
@@ -90,7 +99,7 @@ public final class Motor {
     private final AngularVelocity freeSpinRPM;
 
     /**
-     * The pid loop controller of the motor; used to control how the motor reaches its desired speed
+     * The pid loop controller of the motor; controls how the motor reaches its desired speed
      */
     private final SparkClosedLoopController pid;
 
@@ -110,6 +119,19 @@ public final class Motor {
 
     }
 
+    public static Unconfigured neo(CANPort canPort, int controllerID) {
+
+        var spark = new SparkMax(canPort, controllerID, MotorType.kBrushless);
+
+        return new Unconfigured(
+            spark, 
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_DEFAULT_CURRENT_LIMIT.in(Amps)), 
+            spark.getEncoder(), 
+            NEO_FREE_RPM
+        );
+    }
+
     /**
      * @param canPort - {@link CANPort} of the motor controller
      * @param controllerID - the id of the motor controller
@@ -122,7 +144,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit((int) NEO_2_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_2_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_2_FREE_RPM
         );
@@ -140,7 +163,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkMaxConfig().smartCurrentLimit((int) NEO_550_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkMaxConfig()
+                .smartCurrentLimit((int) NEO_550_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_550_FREE_RPM
         );
@@ -158,7 +182,8 @@ public final class Motor {
 
         return new Unconfigured(
             spark, 
-            new SparkFlexConfig().smartCurrentLimit((int) NEO_VORTEX_DEFAULT_CURRENT_LIMIT.in(Amps)),
+            new SparkFlexConfig()
+                .smartCurrentLimit((int) NEO_VORTEX_DEFAULT_CURRENT_LIMIT.in(Amps)),
             spark.getEncoder(),
             NEO_VORTEX_FREE_RPM
         );
@@ -194,13 +219,13 @@ public final class Motor {
     }
 
     /**
-     * Resets the encoder to a given position.
+     * Resets the encoder to a given {@link Angle}.
      * 
-     * @param rotations - the amount of rotations to reset the encoder to
+     * @param angle - the {@link Angle} to reset the encoder to
      */
-    public void resetPositionTo(double rotations) {
-        encoder.setPosition(rotations);
-    }
+    public void resetPositionTo(Angle angle) {
+        encoder.setPosition(angle.in(Rotations));
+    } 
 
     /**
      * @return The motor now set to a speed of zero
@@ -225,24 +250,24 @@ public final class Motor {
     }
 
     /**
-     * @return The motor's output current in Amps
+     * @return The motor's output current in a {@link Current} unit
      */
     public Current getCurrent() {
         return Amps.of(controller.getOutputCurrent().get());
     }
 
     /**
-     * @return The motor controller's bus voltage in Volts
+     * @return The motor controller's bus voltage in a {@link Voltage} unit
      */
-    public double getBusVoltage() {
-        return controller.getBusVoltage().get();
+    public Voltage getBusVoltage() {
+        return Volts.of(controller.getBusVoltage().get());
     }
 
     /**
-     * @return The motor temperature in degrees Celsius
+     * @return The motor temperature in a {@link Temperature} unit
      */
-    public double getTemp() {
-        return controller.getMotorTemperature().get();
+    public Temperature getTemp() {
+        return Celsius.of(controller.getMotorTemperature().get());
     }
 
     /**
@@ -306,9 +331,8 @@ public final class Motor {
     }
 
     /**
-     * @return The error of the pid loop (setpoint - measurement), as an
-     *         {@link Angle} in position mode or an {@link AngularVelocity} in
-     *         velocity mode
+     * @return The error of the pid loop (setpoint - measurement), as an {@link Angle} in position 
+     *         mode or an {@link AngularVelocity} in velocity mode
      */
     public Measure<?> getError() {
         
@@ -364,7 +388,12 @@ public final class Motor {
 
         private final AngularVelocity freeSpinRPM;
 
-        private Unconfigured(SparkBase controller, SparkBaseConfig config, RelativeEncoder encoder, AngularVelocity freeSpinRPM) {
+        private Unconfigured(
+            SparkBase controller, 
+            SparkBaseConfig config, 
+            RelativeEncoder encoder, 
+            AngularVelocity freeSpinRPM
+        ) {
 
             this.controller = controller;
 
@@ -424,9 +453,12 @@ public final class Motor {
 
         /**
          * Sets the feed forward values of the motor.
-         * @param s - the static feed forward value (volts)
-         * @param v - the velocity feed forward value (volts per rotation per second)
-         * @param a - the acceleration feed forward value (volts per rotation per second per second)
+         * @param s - the static feed forward value 
+         *            (volts)
+         * @param v - the velocity feed forward value 
+         *            (volts per rotation per second)
+         * @param a - the acceleration feed forward value 
+         *            (volts per rotation per second per second)
          * @return The motor now set to the specified feed forward values
          */
         public Unconfigured feedForward(double s, double v, double a) {
@@ -505,10 +537,10 @@ public final class Motor {
         /**
          * Makes this motor follow another motor's output.
          * <p>
-         * The leader must already be configured, which the type system enforces,
-         * since a {@link Motor} only exists after {@code configure()}. Both motors
-         * must be on the same CAN bus. This motor keeps its own current limit and
-         * other settings; only its output tracks the leader.
+         * The leader must already be configured, which the type system enforces, since a 
+         * {@link Motor} only exists after {@code configure()}. Both motors must be on the same CAN 
+         * bus. This motor keeps its own current limit and other settings; only its output tracks 
+         * the leader.
          * <p>
          * Do not also call {@link #inverted(boolean)} on a follower. Use the
          * {@code inverted} parameter here to set its direction relative to the leader.
@@ -516,19 +548,56 @@ public final class Motor {
          * @param leader   - the already-configured motor to follow
          * @param inverted - true if this motor should spin opposite to the leader
          * @return This builder, for chaining
-         * @throws IllegalArgumentException if the motors are on different CAN buses
-         *                                  or share the same ID
+         * @throws IllegalArgumentException if the motors are on different CAN buses or share the 
+         *                                  same ID
          */
         public Unconfigured follow(Motor leader, boolean inverted) {
             if (!controller.getCanPort().equals(leader.canPort)) {
-                throw new IllegalArgumentException("Follower and leader are on different CAN buses");
+                throw new IllegalArgumentException(
+                    "Follower and leader are on different CAN buses"
+                );
             }
 
             if (controller.getDeviceId() == leader.controllerID) {
-                throw new IllegalArgumentException("Follower and leader share ID " + leader.controllerID);
+                throw new IllegalArgumentException(
+                    "Follower and leader share ID " + leader.controllerID
+                );
             }
 
             config.follow(leader.controllerID, inverted);
+
+            return this;
+        }
+
+        /**
+         * Makes this motor follow another motor's output.
+         * <p>
+         * The leader must already be configured, which the type system enforces, since a 
+         * {@link Motor} only exists after {@code configure()}. Both motors must be on the same CAN 
+         * bus. This motor keeps its own current limit and other settings; only its output tracks 
+         * the leader.
+         * <p>
+         * Do not also call {@link #inverted(boolean)} on a follower.
+         *
+         * @param leader   - the already-configured motor to follow
+         * @return This builder, for chaining
+         * @throws IllegalArgumentException if the motors are on different CAN buses or share the 
+         *                                  same ID
+         */
+        public Unconfigured follow(Motor leader) {
+            if (!controller.getCanPort().equals(leader.canPort)) {
+                throw new IllegalArgumentException(
+                    "Follower and leader are on different CAN buses"
+                );
+            }
+
+            if (controller.getDeviceId() == leader.controllerID) {
+                throw new IllegalArgumentException(
+                    "Follower and leader share ID " + leader.controllerID
+                );
+            }
+
+            config.follow(leader.controllerID);
 
             return this;
         }
@@ -544,7 +613,7 @@ public final class Motor {
             var error = controller.configure(
                 config, 
                 ResetMode.kResetSafeParameters, 
-                PersistMode.kPersistParameters
+                PersistMode.kNoPersistParameters
             );
 
             if (error != REVLibError.kOk) {
