@@ -14,13 +14,13 @@ public class FieldConstants {
     public static final Distance FIELD_WIDTH = Meters.of(FIELD.width);
     public static final Distance FIELD_LENGTH = Meters.of(FIELD.length);
 
-    public static final RectangleRegion BLUE_HALF = RectangleRegion.fromLocationAndDimension(
-        new Translation2d(Meters.of(0), Meters.of(0)), 
-        new Translation2d(FIELD_WIDTH, FIELD_LENGTH.div(2))
+    public static final RectangleRegion BLUE_HALF = RectangleRegion.fromTwoPoints(
+        new Translation2d(Meters.zero(), FIELD_WIDTH.div(2)),
+        new Translation2d(FIELD_LENGTH.div(2), FIELD_WIDTH.div(-2))
     );
 
-    public static final RectangleRegion RED_HALF = RectangleRegion.fromLocationAndDimension(
-        new Translation2d(Meters.of(0), FIELD_LENGTH.div(2)),
-        new Translation2d(FIELD_WIDTH, FIELD_LENGTH.div(2))
+    public static final RectangleRegion RED_HALF = RectangleRegion.fromTwoPoints(
+        new Translation2d(Meters.zero(), FIELD_WIDTH.div(-2)),
+        new Translation2d(FIELD_LENGTH.div(-2), FIELD_WIDTH.div(-2))
     );
 }

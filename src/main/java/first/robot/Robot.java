@@ -22,7 +22,7 @@ public class Robot extends LoggedOpModeRobot {
 	private static final boolean REPLAY_MODE = false;
 
 	// The robot's mechanisms are defined here...
-	public final ExampleMechanism example = new ExampleMechanism();
+	public final ExampleMechanism example;
 
 	public Robot() {
 
@@ -49,6 +49,8 @@ public class Robot extends LoggedOpModeRobot {
 		}
 
 		Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
+
+		example = new ExampleMechanism();
 	}
 
 	/** This method is called once when the Driver Station connects */

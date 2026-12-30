@@ -1,5 +1,6 @@
 package first.robot.opmode.teleop.factory;
 
+import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.opmode.PeriodicOpMode;
@@ -35,7 +36,16 @@ public class TeleopBase extends PeriodicOpMode {
 
     /* Called once when the robot is enabled */
     @Override
-    public void start() {}
+    public void start() {
+        Scheduler.getDefault().schedule(
+            Command.noRequirements(
+                coroutine -> {
+                    user.bindings().configure(robot, driver, operator);
+                    coroutine.park();
+                }
+            ).named("Teleop Bindings")
+        );
+    }
 
     /* Called periodically when enabled */
     @Override
