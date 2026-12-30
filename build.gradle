@@ -2,12 +2,24 @@ plugins {
     id "java"
     id "application"
     id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"
+    id "com.peterabeles.gversion" version "1.10"
 }
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
+
+gversion {
+  srcDir       = "src/main/java/"
+  classPackage = "first.robot"
+  className    = "BuildConstants"
+  dateFormat   = "yyyy-MM-dd HH:mm:ss z"
+  timeZone     = "America/New_York"
+  indent       = "  "
+}
+
+project.compileJava.dependsOn(createVersionFile)
 
 def ROBOT_MAIN_CLASS = "first.Main"
 
