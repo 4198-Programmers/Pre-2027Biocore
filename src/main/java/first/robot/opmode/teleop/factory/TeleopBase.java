@@ -25,6 +25,8 @@ public class TeleopBase extends PeriodicOpMode {
         this.driver = new CommandXboxController(0);
 
         this.operator = new CommandXboxController(1);
+
+        user.bindings().configure(robot, driver, operator);
     }
 
     /* Called periodically when the robot is disabled */

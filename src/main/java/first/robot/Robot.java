@@ -19,6 +19,8 @@ import first.robot.mechanisms.example.ExampleMechanism;
 
 public class Robot extends LoggedOpModeRobot {
 
+	private static final boolean REPLAY_MODE = false;
+
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
 
@@ -32,13 +34,18 @@ public class Robot extends LoggedOpModeRobot {
 		Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
 
 		if (isReal()) {
+			// If the robot is actually running
 			Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
 			Logger.setVendorLogDirectory("/home/systemcore/logs/"); // Capture vendor logs
-		} else {
+		} else if (REPLAY_MODE) {
+			// If the robot is running in replay mode
 			setUseTiming(false); // Run as fast as possible
 			String logPath = LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope (or prompt the user)
 			Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
 			Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression()); // Save outputs to a new log
+		} else {
+			// If the robot is running in simulation mode
+			Logger.addDataReceiver(new WPILOGWriter("logs/sim"));
 		}
 
 		Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.

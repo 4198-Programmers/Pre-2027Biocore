@@ -41,6 +41,7 @@ public class SimpleMotorMechanismConfig {
 
     /**
      * @param follower - a follower motor to add to follow the leader
+     * @param inverted - true if this motor should spin opposite to the leader
      */
     public void addFollower(Motor.Unconfigured follower, boolean inverted) {
         if (leader == null) {

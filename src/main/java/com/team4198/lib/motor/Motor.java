@@ -554,13 +554,13 @@ public final class Motor {
         public Unconfigured follow(Motor leader, boolean inverted) {
             if (!controller.getCanPort().equals(leader.canPort)) {
                 throw new IllegalArgumentException(
-                    "Follower and leader are on different CAN buses"
+                    "Follower and leader are on different CAN buses; they must share a CAN bus to follow each other"
                 );
             }
 
             if (controller.getDeviceId() == leader.controllerID) {
                 throw new IllegalArgumentException(
-                    "Follower and leader share ID " + leader.controllerID
+                    "Follower and leader share ID " + leader.controllerID + "; they must have unique IDs to follow each other"
                 );
             }
 
@@ -587,13 +587,13 @@ public final class Motor {
         public Unconfigured follow(Motor leader) {
             if (!controller.getCanPort().equals(leader.canPort)) {
                 throw new IllegalArgumentException(
-                    "Follower and leader are on different CAN buses"
+                    "Follower and leader are on different CAN buses; they must share a CAN bus to follow each other"
                 );
             }
 
             if (controller.getDeviceId() == leader.controllerID) {
                 throw new IllegalArgumentException(
-                    "Follower and leader share ID " + leader.controllerID
+                    "Follower and leader share ID " + leader.controllerID + "; they must have unique IDs to follow each other"
                 );
             }
 

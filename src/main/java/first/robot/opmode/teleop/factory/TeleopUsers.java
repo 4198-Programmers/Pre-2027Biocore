@@ -8,6 +8,7 @@ public class TeleopUsers {
         .withDefaultBindings(
             (robot, driver, operator) -> {
                 // Configure default bindings here...
+                driver.a().whileTrue(robot.example.setPctTo(0.3));
             }
         );
 
@@ -16,7 +17,7 @@ public class TeleopUsers {
         .withRotationModifier(x -> x * x * x)
         .addAdditionalBindings(
             (robot, driver, operator) -> {
-                // Configure Joey bindings here...
+                // Configure Joey specific bindings here...
             }
         );
 }
