@@ -11,11 +11,13 @@ import org.wpilib.framework.OpModeRobot;
 import com.team4198.lib.mechanisms.PeriodicMechanism;
 
 import first.robot.mechanisms.example.ExampleMechanism;
+import first.robot.mechanisms.led.LEDMechanism;
 
 public class Robot extends OpModeRobot {
 
 	// The robot's mechanisms are defined here...
 	public final ExampleMechanism example = new ExampleMechanism();
+	public final LEDMechanism led = new LEDMechanism();
 
 	public Robot() {}
 
